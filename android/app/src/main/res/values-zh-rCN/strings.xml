@@ -123,6 +123,7 @@
     <string name="paywall_privacy">隐私政策</string>
     <string name="paywall_purchase_pending">你的购买正在等待批准。批准后将解锁 Premium。</string>
     <string name="paywall_purchase_failed">无法完成购买，请重试。</string>
+    <string name="paywall_restore_failed">无法连接到 Google Play。请检查网络连接后重试。</string>
     <string name="subscription_plan_monthly">月度方案</string>
     <string name="subscription_plan_yearly">年度方案</string>
     <string name="subscription_wont_renew">%1$s · 不会续订</string>

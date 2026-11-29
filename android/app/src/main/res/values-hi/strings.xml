@@ -124,6 +124,7 @@
     <string name="paywall_privacy">गोपनीयता नीति</string>
     <string name="paywall_purchase_pending">आपकी खरीदारी स्वीकृति की प्रतीक्षा में है। स्वीकृत होते ही Premium अनलॉक हो जाएगा।</string>
     <string name="paywall_purchase_failed">खरीदारी पूरी नहीं हो सकी। कृपया फिर से कोशिश करें।</string>
+    <string name="paywall_restore_failed">Google Play से कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="subscription_plan_monthly">मासिक प्लान</string>
     <string name="subscription_plan_yearly">वार्षिक प्लान</string>
     <string name="subscription_wont_renew">%1$s · नवीनीकृत नहीं होगा</string>

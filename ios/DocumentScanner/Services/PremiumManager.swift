@@ -106,10 +106,9 @@ final class PremiumManager: ObservableObject {
     }
 
     /// Re-checks entitlements (e.g. a period may have lapsed since launch).
+    /// StoreKit decides whether a past expiry is still entitled (grace
+    /// period), so no local date check here.
     func refresh() {
-        if let end = expirationDate, end <= Date() {
-            isPremium = false
-        }
         Task { await updateEntitlements() }
     }
 
@@ -168,9 +167,11 @@ final class PremiumManager: ObservableObject {
             guard case .verified(let transaction) = result,
                   transaction.productType == .autoRenewable,
                   PremiumProducts.all.contains(transaction.productID),
-                  transaction.revocationDate == nil,
-                  transaction.expirationDate.map({ $0 > Date() }) ?? true
+                  transaction.revocationDate == nil
             else { continue }
+            // No expiry-date check: currentEntitlements already drops lapsed
+            // subscriptions but keeps ones in a billing grace period, whose
+            // transaction expirationDate is already in the past.
             if best == nil || (transaction.expirationDate ?? .distantFuture) > (best?.expirationDate ?? .distantPast) {
                 best = transaction
             }

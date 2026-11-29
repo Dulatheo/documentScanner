@@ -126,6 +126,7 @@
     <string name="paywall_privacy">Политика конфиденциальности</string>
     <string name="paywall_purchase_pending">Покупка ожидает подтверждения. Premium откроется сразу после одобрения.</string>
     <string name="paywall_purchase_failed">Не удалось завершить покупку. Попробуйте ещё раз.</string>
+    <string name="paywall_restore_failed">Не удалось подключиться к Google Play. Проверьте соединение и попробуйте ещё раз.</string>
     <string name="subscription_plan_monthly">Месячный план</string>
     <string name="subscription_plan_yearly">Годовой план</string>
     <string name="subscription_wont_renew">%1$s · не продлевается</string>

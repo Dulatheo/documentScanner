@@ -72,6 +72,16 @@ sealed interface PurchaseEvent {
     data class Failed(val message: String?) : PurchaseEvent
 }
 
+/** Outcome of "Restore Purchases". */
+enum class RestoreResult {
+    /** Play reports an active subscription for this account. */
+    RESTORED,
+    /** Play answered, but the account has no active subscription. */
+    NOT_FOUND,
+    /** Couldn't reach Play (no connection / billing unavailable). */
+    FAILED,
+}
+
 /**
  * Premium entitlement backed by Google Play Billing, gating premium-only
  * tools (Sign, OCR, Office export, PDF password, unlimited documents —
@@ -104,6 +114,8 @@ class PremiumManager(context: Context) {
     private var pendingPlan: PlanOption? = null
     private var reconnectDelayMs = 1_000L
     private var isConnecting = false
+    /** Restore callbacks waiting for the billing connection to finish. */
+    private val pendingRestores = mutableListOf<(RestoreResult) -> Unit>()
 
     private val purchasesListener = PurchasesUpdatedListener { result, purchases ->
         when (result.responseCode) {
@@ -115,13 +127,12 @@ class PremiumManager(context: Context) {
                     if (plan != null) {
                         prefs.edit().putString(KEY_PLAN, plan.basePlanId).apply()
                         if (plan.hasFreeTrial) {
-                            prefs.edit()
-                                .putLong(KEY_TRIAL_END, purchased.purchaseTime + TRIAL_LENGTH_MS)
-                                .putBoolean(KEY_HAS_USED_TRIAL, true)
-                                .apply()
+                            prefs.edit().putLong(KEY_TRIAL_END, purchased.purchaseTime + TRIAL_LENGTH_MS).apply()
                         }
                     }
                     applyPurchases(list)
+                    // Eligible offers change once the account has subscribed.
+                    queryPlans()
                     _purchaseEvents.tryEmit(PurchaseEvent.Success(isTrial = plan?.hasFreeTrial == true))
                 } else if (list.any { it.purchaseState == Purchase.PurchaseState.PENDING }) {
                     _purchaseEvents.tryEmit(PurchaseEvent.Pending)
@@ -159,11 +170,11 @@ class PremiumManager(context: Context) {
      * subscription (including one in its free trial). */
     fun isPremium(): Boolean = prefs.getBoolean(KEY_IS_SUBSCRIBED, false)
 
-    /** Whether the user can no longer get the free trial: Play didn't offer
-     * a trial for any plan, or one was started on this device. Before plans
-     * have loaded this falls back to the local record only. */
+    /** Whether the user can no longer get the free trial, i.e. Play returned
+     * no trial offer for the current account. Eligibility is per Play
+     * account, so there is no device-wide record; before plans have loaded
+     * this assumes the trial is still available. */
     fun hasUsedTrial(): Boolean {
-        if (prefs.getBoolean(KEY_HAS_USED_TRIAL, false)) return true
         val state = _plans.value
         return state is PlansState.Loaded && state.plans.none { it.hasFreeTrial }
     }
@@ -193,11 +204,14 @@ class PremiumManager(context: Context) {
 
     // MARK: - Billing
 
-    /** Re-reads purchases and plans from Play (call on app resume). */
+    /** Re-reads purchases and plans from Play (call on app resume and when
+     * the paywall opens), so trial eligibility and offer tokens stay current
+     * — e.g. after a trial ends, a refund, or a Play account switch. Loaded
+     * plans stay on screen while the new ones are fetched. */
     fun refresh() {
         if (billingClient.isReady) {
             queryPurchases(null)
-            if (_plans.value !is PlansState.Loaded) queryPlans()
+            queryPlans()
         } else {
             connect()
         }
@@ -229,14 +243,26 @@ class PremiumManager(context: Context) {
     }
 
     /** "Restore Purchases": re-reads the account's subscriptions from Play.
-     * [onResult] receives whether Premium is active afterwards. */
-    fun restorePurchases(onResult: (Boolean) -> Unit) {
-        if (!billingClient.isReady) {
+     * If billing isn't connected yet, [onResult] waits for the connection
+     * and the purchase query instead of answering from the cache. */
+    fun restorePurchases(onResult: (RestoreResult) -> Unit) {
+        if (billingClient.isReady) {
+            queryPurchases(onResult)
+        } else {
+            pendingRestores += onResult
             connect()
-            onResult(isPremium())
-            return
         }
-        queryPurchases(onResult)
+    }
+
+    private fun flushPendingRestores(connected: Boolean) {
+        if (pendingRestores.isEmpty()) return
+        val callbacks = pendingRestores.toList()
+        pendingRestores.clear()
+        if (connected) {
+            queryPurchases { result -> callbacks.forEach { it(result) } }
+        } else {
+            mainHandler.post { callbacks.forEach { it(RestoreResult.FAILED) } }
+        }
     }
 
     private fun connect() {
@@ -248,14 +274,16 @@ class PremiumManager(context: Context) {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     reconnectDelayMs = 1_000L
                     queryPlans()
-                    queryPurchases(null)
+                    if (pendingRestores.isEmpty()) queryPurchases(null) else flushPendingRestores(connected = true)
                 } else {
                     _plans.value = PlansState.Failed
+                    flushPendingRestores(connected = false)
                 }
             }
 
             override fun onBillingServiceDisconnected() {
                 isConnecting = false
+                flushPendingRestores(connected = false)
                 mainHandler.postDelayed({ connect() }, reconnectDelayMs)
                 reconnectDelayMs = (reconnectDelayMs * 2).coerceAtMost(60_000L)
             }
@@ -280,7 +308,12 @@ class PremiumManager(context: Context) {
             } else {
                 emptyList()
             }
-            _plans.value = if (plans.isEmpty()) PlansState.Failed else PlansState.Loaded(plans)
+            if (plans.isNotEmpty()) {
+                _plans.value = PlansState.Loaded(plans)
+            } else if (_plans.value !is PlansState.Loaded) {
+                // A failed background refresh keeps the plans already shown.
+                _plans.value = PlansState.Failed
+            }
         }
     }
 
@@ -293,7 +326,8 @@ class PremiumManager(context: Context) {
                 offer.offerId != null && offer.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L }
             }
             val recurring = base.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null
-            val trialEligible = trial != null && !prefs.getBoolean(KEY_HAS_USED_TRIAL, false)
+            // Play only returns offers the current account is eligible for.
+            val trialEligible = trial != null
             PlanOption(
                 basePlanId = basePlanId,
                 formattedPrice = recurring.formattedPrice,
@@ -307,15 +341,27 @@ class PremiumManager(context: Context) {
         }
     }
 
-    private fun queryPurchases(onResult: ((Boolean) -> Unit)?) {
+    private fun queryPurchases(onResult: ((RestoreResult) -> Unit)?) {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
             .build()
         billingClient.queryPurchasesAsync(params) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+            val ok = result.responseCode == BillingClient.BillingResponseCode.OK
+            if (ok) {
+                val wasPremium = isPremium()
                 applyPurchases(purchases)
+                // Entitlement changed (refund, lapse, new purchase elsewhere):
+                // the eligible offers may have changed too.
+                if (wasPremium != isPremium()) queryPlans()
             }
-            onResult?.let { callback -> mainHandler.post { callback(isPremium()) } }
+            onResult?.let { callback ->
+                val outcome = when {
+                    !ok -> RestoreResult.FAILED
+                    isPremium() -> RestoreResult.RESTORED
+                    else -> RestoreResult.NOT_FOUND
+                }
+                mainHandler.post { callback(outcome) }
+            }
         }
     }
 
@@ -337,10 +383,6 @@ class PremiumManager(context: Context) {
             .putBoolean(KEY_IS_SUBSCRIBED, isSubscribed)
             .putBoolean(KEY_AUTO_RENEWING, active.firstOrNull()?.isAutoRenewing ?: true)
             .apply()
-        if (isSubscribed) {
-            // Anyone who has subscribed can't take the new-customer trial again.
-            prefs.edit().putBoolean(KEY_HAS_USED_TRIAL, true).apply()
-        }
         _premiumState.value = isSubscribed
     }
 
@@ -353,7 +395,6 @@ class PremiumManager(context: Context) {
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val TRIAL_LENGTH_MS = 3 * DAY_MS
 
-        private const val KEY_HAS_USED_TRIAL = "hasUsedTrial"
         private const val KEY_TRIAL_END = "trialEndMillis"
         private const val KEY_IS_SUBSCRIBED = "isSubscribed"
         private const val KEY_PLAN = "planId"

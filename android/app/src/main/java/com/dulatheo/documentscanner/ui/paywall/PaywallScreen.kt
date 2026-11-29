@@ -62,6 +62,7 @@ import com.dulatheo.documentscanner.service.PlansState
 import com.dulatheo.documentscanner.service.PremiumManager
 import com.dulatheo.documentscanner.service.PremiumProducts
 import com.dulatheo.documentscanner.service.PurchaseEvent
+import com.dulatheo.documentscanner.service.RestoreResult
 import com.dulatheo.documentscanner.ui.theme.AppColorTokens
 import com.dulatheo.documentscanner.ui.theme.LocalAppColors
 
@@ -105,9 +106,12 @@ fun PaywallScreen(
 
     val pendingMessage = stringResource(R.string.paywall_purchase_pending)
     val failedMessage = stringResource(R.string.paywall_purchase_failed)
+    val restoreFailedMessage = stringResource(R.string.paywall_restore_failed)
 
     LaunchedEffect(Unit) {
-        if (plansState is PlansState.Failed) premiumManager.reloadPlans()
+        // Re-query on every open so the trial/offer shown matches the
+        // account's current eligibility.
+        if (plansState is PlansState.Failed) premiumManager.reloadPlans() else premiumManager.refresh()
     }
     LaunchedEffect(premiumManager) {
         premiumManager.purchaseEvents.collect { event ->
@@ -288,9 +292,13 @@ fun PaywallScreen(
                     FooterLink(stringResource(R.string.paywall_restore_purchases), tokens) {
                         if (isPurchasing) return@FooterLink
                         isRestoring = true
-                        premiumManager.restorePurchases { restored ->
+                        premiumManager.restorePurchases { result ->
                             isRestoring = false
-                            onFinished(if (restored) PaywallOutcome.RESTORED else PaywallOutcome.NOT_RESTORED)
+                            when (result) {
+                                RestoreResult.RESTORED -> onFinished(PaywallOutcome.RESTORED)
+                                RestoreResult.NOT_FOUND -> onFinished(PaywallOutcome.NOT_RESTORED)
+                                RestoreResult.FAILED -> alertMessage = restoreFailedMessage
+                            }
                         }
                     }
                 }

@@ -124,6 +124,7 @@
     <string name="paywall_privacy">Política de privacidad</string>
     <string name="paywall_purchase_pending">Tu compra está pendiente de aprobación. Premium se activará cuando se apruebe.</string>
     <string name="paywall_purchase_failed">No se pudo completar la compra. Inténtalo de nuevo.</string>
+    <string name="paywall_restore_failed">No se pudo conectar con Google Play. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="subscription_plan_monthly">Plan mensual</string>
     <string name="subscription_plan_yearly">Plan anual</string>
     <string name="subscription_wont_renew">%1$s · no se renovará</string>

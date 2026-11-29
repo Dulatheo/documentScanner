@@ -152,6 +152,7 @@
     <string name="paywall_privacy">Privacy Policy</string>
     <string name="paywall_purchase_pending">Your purchase is pending approval. Premium will unlock once it\'s approved.</string>
     <string name="paywall_purchase_failed">The purchase couldn\'t be completed. Please try again.</string>
+    <string name="paywall_restore_failed">Couldn\'t connect to Google Play. Check your connection and try again.</string>
     <string name="subscription_plan_monthly">Monthly plan</string>
     <string name="subscription_plan_yearly">Yearly plan</string>
     <string name="subscription_wont_renew">%1$s · won\'t renew</string>

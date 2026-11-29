@@ -124,6 +124,7 @@
     <string name="paywall_privacy">Politique de confidentialité</string>
     <string name="paywall_purchase_pending">Votre achat est en attente d\'approbation. Premium sera débloqué une fois approuvé.</string>
     <string name="paywall_purchase_failed">L\'achat n\'a pas pu être finalisé. Veuillez réessayer.</string>
+    <string name="paywall_restore_failed">Impossible de se connecter à Google Play. Vérifiez votre connexion et réessayez.</string>
     <string name="subscription_plan_monthly">Forfait mensuel</string>
     <string name="subscription_plan_yearly">Forfait annuel</string>
     <string name="subscription_wont_renew">%1$s · ne sera pas renouvelé</string>
