@@ -9,7 +9,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.documents.scanner.app"
+        applicationId = "com.documents.scanner.converter.app"
         // ML Kit Document Scanner requires API 21+; this app targets 24+ for
         // broader ML Kit / Play Services module compatibility (see README).
         minSdk = 24
