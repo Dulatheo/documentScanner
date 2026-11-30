@@ -55,7 +55,7 @@ App Store Connect / Play Console; the app references them via `LegalLinks`. Loca
 `ios/DocumentScanner/Products.storekit`, and Debug → StoreKit → Manage
 Transactions lets you expire/refund/reset purchases.
 
-**Google Play Console** (package `com.documents.scanner.app`, same as the iOS bundle ID) — create one
+**Google Play Console** (package `com.documents.scanner.converter.app` — `com.documents.scanner.app` is taken on Play) — create one
 subscription `premium` with:
 
 | Base plan | Billing period | Price | Offer |
