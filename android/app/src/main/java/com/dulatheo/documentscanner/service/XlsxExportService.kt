@@ -1,18 +1,20 @@
 package com.dulatheo.documentscanner.service
 
 import java.io.File
+import java.math.BigDecimal
+import java.util.Locale
 import java.io.FileOutputStream
 import java.util.zip.ZipOutputStream
 
 /**
  * Exports a document's recognized text as an Excel (.xlsx) file — a
  * Premium format (DESIGN_SPEC §5/§9 "Office format export"). One worksheet
- * per page. Runs of lines [DocxTableDetector] recognizes as a grid-like
- * table (e.g. a scanned two-column glossary/translation table) are spread
- * across columns A, B, C… one detected cell per column, same detector
- * DOCX export already uses to render a real `<w:tbl>` — everything else
- * (ordinary paragraph lines) still goes one line per row in column A, since
- * there's no column structure to split it by.
+ * per page, laid out as a grid rebuilt from OCR geometry ([XlsxGridLayout],
+ * same algorithm as iOS): every recognized fragment lands in the row it
+ * sits on and in the column whose left edge it starts at, so scanned tables
+ * (including several tables side by side, like a transcript) come out as
+ * real rows and columns, while ordinary full-width lines stay in column A.
+ * Plain numbers are written as numeric cells.
  */
 object XlsxExportService {
     suspend fun buildXlsx(pages: List<ExportPage>, outFile: File): File {
@@ -33,43 +35,43 @@ object XlsxExportService {
         return outFile
     }
 
-    private fun sheetXml(page: ExportPage): String {
-        // Same top-to-bottom sort DocxExportService.renderFlow uses —
-        // duplicated here (one line) so table detection agrees with the
-        // rest of the export pipeline on reading order without either
-        // depending on the other's internals.
-        val sorted = page.ocrLines.sortedBy { it.top }
-        val tables = DocxTableDetector.detect(sorted)
-
+    internal fun sheetXml(page: ExportPage): String {
+        val grid = XlsxGridLayout.grid(page.ocrLines)
         val rows = StringBuilder()
-        var sheetRow = 0
-        var lineIndex = 0
-        var tableIndex = 0
-        while (lineIndex < sorted.size) {
-            if (tableIndex < tables.size && tables[tableIndex].lineRange.first == lineIndex) {
-                val table = tables[tableIndex]
-                for (rowCells in table.rows) {
-                    sheetRow += 1
-                    rows.append("<row r=\"$sheetRow\">")
-                    rowCells.forEachIndexed { column, cellText ->
-                        rows.append(cellXml(column, sheetRow, cellText))
-                    }
-                    rows.append("</row>")
-                }
-                lineIndex = table.lineRange.last + 1
-                tableIndex += 1
-            } else {
-                sheetRow += 1
-                rows.append("<row r=\"$sheetRow\">").append(cellXml(0, sheetRow, sorted[lineIndex].text)).append("</row>")
-                lineIndex += 1
+        val widths = HashMap<Int, Int>()
+        grid.forEachIndexed { rowIndex, cells ->
+            val sheetRow = rowIndex + 1
+            rows.append("<row r=\"$sheetRow\">")
+            for ((column, text) in cells.toSortedMap()) {
+                rows.append(cellXml(column, sheetRow, text))
+                widths[column] = maxOf(widths[column] ?: 0, text.codePointCount(0, text.length))
             }
+            rows.append("</row>")
+        }
+        // Column widths sized to content (Excel's unit ≈ one character),
+        // capped so one long title line in column A doesn't make it huge.
+        val cols = StringBuilder()
+        widths.keys.maxOrNull()?.let { lastColumn ->
+            cols.append("<cols>")
+            for (column in 0..lastColumn) {
+                val width = ((widths[column] ?: 0) * 1.1 + 1).coerceIn(4.0, 45.0)
+                cols.append("<col min=\"${column + 1}\" max=\"${column + 1}\" width=\"${String.format(Locale.US, "%.1f", width)}\" customWidth=\"1\"/>")
+            }
+            cols.append("</cols>")
         }
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
-            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>$rows</sheetData></worksheet>"
+            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">$cols<sheetData>$rows</sheetData></worksheet>"
     }
+
+    /** "75", "3.67", "3,67" → a real number Excel can sum/sort. */
+    private val NUMBER = Regex("^-?\\d{1,9}([.,]\\d{1,6})?$")
 
     private fun cellXml(column: Int, row: Int, text: String): String {
         val ref = OoxmlUtil.columnLetter(column) + row
+        if (NUMBER.matches(text)) {
+            val value = BigDecimal(text.replace(',', '.')).toPlainString()
+            return "<c r=\"$ref\"><v>$value</v></c>"
+        }
         return "<c r=\"$ref\" t=\"inlineStr\"><is><t xml:space=\"preserve\">${OoxmlUtil.xmlEscape(text)}</t></is></c>"
     }
 
