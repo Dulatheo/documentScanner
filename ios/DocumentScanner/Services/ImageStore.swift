@@ -39,12 +39,25 @@ enum ImageStore {
     /// Writes arbitrary export output (PDF or JPG) to a temp directory for
     /// handoff to `UIActivityViewController`.
     static func writeExportFile(data: Data, filename: String) -> URL {
+        (try? writeExportFileThrowing(data: data, filename: filename))
+            ?? exportDirectory.appendingPathComponent(filename)
+    }
+
+    /// Like `writeExportFile`, but reports a failed write instead of
+    /// returning a URL that may still point at an older export of the same
+    /// name (e.g. an earlier unprotected PDF of the same document).
+    static func writeExportFileThrowing(data: Data, filename: String) throws -> URL {
+        let url = exportDirectory.appendingPathComponent(filename)
+        try? FileManager.default.removeItem(at: url)
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    private static var exportDirectory: URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        let url = dir.appendingPathComponent(filename)
-        try? data.write(to: url, options: .atomic)
-        return url
+        return dir
     }
 }

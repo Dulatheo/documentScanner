@@ -13,7 +13,11 @@ enum PDFExportService {
     /// The same password is used as both the PDF's user (open) and owner
     /// (permissions) password — this app has no separate "restrict editing
     /// but allow opening" concept to justify two different passwords.
-    static func makePDF(for document: DocumentModel, password: String? = nil) -> URL {
+    ///
+    /// Fails closed: when `password` is given, no unencrypted file is ever
+    /// written to the export folder, and if encryption can't be applied and
+    /// verified this throws instead of returning a plain PDF.
+    static func makePDF(for document: DocumentModel, password: String? = nil) throws -> URL {
         let pages = document.orderedPages
         let renderer = UIGraphicsPDFRenderer(bounds: .zero)
 
@@ -33,21 +37,45 @@ enum PDFExportService {
         }
 
         let filename = sanitizedFilename(document.name) + ".pdf"
-        let url = ImageStore.writeExportFile(data: data, filename: filename)
-
-        // PDFKit can load and re-write ANY valid PDF data (not just ones it
-        // built itself), so the unprotected file written above is simply
-        // overwritten in place with an encrypted version — no need to
-        // restructure the rendering pipeline above to go through
-        // `PDFDocument` from the start.
-        if let password, !password.isEmpty, let pdfDocument = PDFDocument(data: data) {
-            pdfDocument.write(to: url, withOptions: [
-                .userPasswordOption: password,
-                .ownerPasswordOption: password,
-            ])
+        guard let password else {
+            return try ImageStore.writeExportFileThrowing(data: data, filename: filename)
         }
+        let encrypted = try encryptedPDFData(data, password: password)
+        return try ImageStore.writeExportFileThrowing(data: encrypted, filename: filename)
+    }
 
-        return url
+    enum ExportError: Error {
+        case blankPassword
+        case encryptionFailed
+    }
+
+    /// Encrypts `data` via PDFKit into a scratch file, then re-opens it to
+    /// check it is encrypted, locked without the password and unlockable
+    /// with it — `PDFDocument.write(to:withOptions:)` only reports failure
+    /// through its `Bool` result, so success has to be verified explicitly.
+    private static func encryptedPDFData(_ data: Data, password: String) throws -> Data {
+        guard !password.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw ExportError.blankPassword
+        }
+        guard let pdfDocument = PDFDocument(data: data) else { throw ExportError.encryptionFailed }
+        let scratch = FileManager.default.temporaryDirectory
+            .appendingPathComponent("encrypt-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        // PDFKit/Core Graphics only offer the RC4 security handler; 128 bits
+        // is its maximum. Set explicitly: an unsupported value (e.g. 256)
+        // is silently downgraded to 40-bit.
+        let written = pdfDocument.write(to: scratch, withOptions: [
+            .userPasswordOption: password,
+            .ownerPasswordOption: password,
+            PDFDocumentWriteOption(rawValue: kCGPDFContextEncryptionKeyLength as String): 128,
+        ])
+        guard written,
+              let check = PDFDocument(url: scratch),
+              check.isEncrypted,
+              check.isLocked,
+              check.unlock(withPassword: password)
+        else { throw ExportError.encryptionFailed }
+        return try Data(contentsOf: scratch)
     }
 
     /// Draws each recognized line's text at its bounding box using Core

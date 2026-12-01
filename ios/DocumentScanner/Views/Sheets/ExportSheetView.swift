@@ -40,6 +40,7 @@ struct ExportSheetView: View {
     @State private var exportingMessage = String(localized: "Preparing your file\u{2026}")
     @State private var showPasswordPrompt = false
     @State private var passwordInput = ""
+    @State private var showExportFailed = false
     @State private var showPaywall = false
     @State private var showPasswordSuggestion = false
     @State private var showOfficePaywall = false
@@ -154,10 +155,17 @@ struct ExportSheetView: View {
         }
         .alert("Protect PDF", isPresented: $showPasswordPrompt) {
             SecureField("Password", text: $passwordInput)
+            // A blank password would silently export an unprotected PDF
+            // from the "Protect PDF" prompt, so it isn't accepted;
+            // "Export Without Password" is the explicit way to skip it.
             Button("Export") { exportPDF(password: passwordInput) }
+                .disabled(passwordInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) { passwordInput = "" }
         } message: {
             Text("Anyone opening this PDF will need this password.")
+        }
+        .alert("Couldn't export the file. Please try again.", isPresented: $showExportFailed) {
+            Button("OK", role: .cancel) {}
         }
         .alert("Protect this PDF?", isPresented: $showPasswordSuggestion) {
             Button("Add Password") { showPaywall = true }
@@ -351,14 +359,20 @@ struct ExportSheetView: View {
     private func exportPDF(password: String?) {
         isExporting = true
         exportingMessage = String(localized: "Preparing your PDF\u{2026}")
-        let trimmed = password?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let effectivePassword = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        // `nil` only for an explicitly unprotected export; a protected one
+        // keeps its (trimmed) password even if that leaves it empty, so
+        // `makePDF` rejects it instead of quietly dropping protection.
+        let effectivePassword = password?.trimmingCharacters(in: .whitespacesAndNewlines)
         Task {
-            let url = PDFExportService.makePDF(for: document, password: effectivePassword)
+            let url = try? PDFExportService.makePDF(for: document, password: effectivePassword)
             await MainActor.run {
                 isExporting = false
                 passwordInput = ""
-                activeShare = ShareItem(urls: [url])
+                if let url {
+                    activeShare = ShareItem(urls: [url])
+                } else {
+                    showExportFailed = true
+                }
             }
         }
     }

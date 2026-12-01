@@ -96,6 +96,7 @@
     <string name="export_password_protect_pdf">حماية PDF بكلمة مرور</string>
     <string name="export_protect_pdf_title">حماية PDF</string>
     <string name="export_protect_pdf_body">سيحتاج أي شخص يفتح ملف PDF هذا إلى كلمة المرور هذه.</string>
+    <string name="export_failed">تعذّر تصدير الملف. يُرجى المحاولة مرة أخرى.</string>
     <string name="export_password_label">كلمة المرور</string>
     <string name="export_protect_suggest_title">هل تريد حماية ملف PDF هذا؟</string>
     <string name="export_protect_suggest_body">أضف كلمة مرور بحيث لا يتمكن من فتح هذا الملف إلا من يملكها. متوفر مع Premium.</string>

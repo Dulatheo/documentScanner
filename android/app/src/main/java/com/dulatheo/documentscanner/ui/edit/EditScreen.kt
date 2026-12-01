@@ -73,6 +73,7 @@ import com.dulatheo.documentscanner.ui.sheets.ExportSheetContent
 import com.dulatheo.documentscanner.ui.sheets.OcrSheetContent
 import com.dulatheo.documentscanner.ui.theme.LocalAppColors
 import com.dulatheo.documentscanner.util.PerspectiveCrop
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -118,6 +119,7 @@ fun EditScreen(
     val signatureAddedToast = stringResource(R.string.edit_signature_added)
     val ocrCopiedToast = stringResource(R.string.ocr_copied)
     val preparingPdfMessage = stringResource(R.string.export_preparing_pdf)
+    val exportFailedToast = stringResource(R.string.export_failed)
     val preparingJpgMessage = stringResource(R.string.export_preparing_jpg)
     val preparingDocxMessage = stringResource(R.string.export_preparing_docx)
     val preparingXlsxMessage = stringResource(R.string.export_preparing_xlsx)
@@ -250,7 +252,18 @@ fun EditScreen(
             val exportPages = scanSession.pages.map { p ->
                 ExportPage(imagePath = p.imagePath, ocrLines = p.ocrLines, signature = p.signature, brightness = p.brightness, contrast = p.contrast)
             }
-            val files = exportManager.export(scanBaseName, exportPages, format, password)
+            val files = try {
+                exportManager.export(scanBaseName, exportPages, format, password)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // E.g. PDF encryption failed: nothing is shared (the plain
+                // file was already deleted), and the session stays open so
+                // the user can retry.
+                isExporting = false
+                toast.show(exportFailedToast)
+                return@launch
+            }
             exportManager.shareAndFinish(files, format)
             showExportWithoutSavingSheet = false
             scanSession.clear()
@@ -721,11 +734,19 @@ fun EditScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        ewsPasswordPrompt = false
-                        exportWithoutSavingFormat(ExportFormat.PDF, ewsPasswordInput.trim().ifEmpty { null })
-                        ewsPasswordInput = ""
-                    }) { Text(stringResource(R.string.action_export)) }
+                    // A blank password would silently export an unprotected
+                    // PDF from the "Protect PDF" dialog, so it's not
+                    // accepted; "Export Without Password" is the explicit
+                    // way to skip protection.
+                    val password = ewsPasswordInput.trim()
+                    TextButton(
+                        enabled = password.isNotEmpty(),
+                        onClick = {
+                            ewsPasswordPrompt = false
+                            exportWithoutSavingFormat(ExportFormat.PDF, password)
+                            ewsPasswordInput = ""
+                        },
+                    ) { Text(stringResource(R.string.action_export)) }
                 },
                 dismissButton = {
                     TextButton(onClick = { ewsPasswordPrompt = false; ewsPasswordInput = "" }) { Text(stringResource(R.string.action_cancel)) }

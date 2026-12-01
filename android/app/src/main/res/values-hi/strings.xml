@@ -92,6 +92,7 @@
     <string name="export_password_protect_pdf">PDF को पासवर्ड से सुरक्षित करें</string>
     <string name="export_protect_pdf_title">PDF सुरक्षित करें</string>
     <string name="export_protect_pdf_body">इस PDF को खोलने के लिए किसी को भी यह पासवर्ड चाहिए होगा।</string>
+    <string name="export_failed">फ़ाइल एक्सपोर्ट नहीं हो सकी। कृपया फिर से कोशिश करें।</string>
     <string name="export_password_label">पासवर्ड</string>
     <string name="export_protect_suggest_title">क्या इस PDF को सुरक्षित करें?</string>
     <string name="export_protect_suggest_body">एक पासवर्ड जोड़ें ताकि केवल वही लोग इस फ़ाइल को खोल सकें जिनके पास यह हो। यह Premium के साथ उपलब्ध है।</string>

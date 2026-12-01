@@ -92,6 +92,7 @@
     <string name="export_password_protect_pdf">PDF\'yi parola ile koru</string>
     <string name="export_protect_pdf_title">PDF\'yi koru</string>
     <string name="export_protect_pdf_body">Bu PDF\'yi açan herkesin bu parolaya ihtiyacı olacak.</string>
+    <string name="export_failed">Dosya dışa aktarılamadı. Lütfen tekrar deneyin.</string>
     <string name="export_password_label">Parola</string>
     <string name="export_protect_suggest_title">Bu PDF korunsun mu?</string>
     <string name="export_protect_suggest_body">Yalnızca parolaya sahip kişilerin bu dosyayı açabilmesi için bir parola ekleyin. Premium ile kullanılabilir.</string>
