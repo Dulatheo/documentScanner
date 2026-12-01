@@ -52,6 +52,12 @@ android {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
 
+    androidResources {
+        // TesseractOcr checks bundled model sizes with AssetManager.openFd,
+        // which only works on uncompressed assets.
+        noCompress += "traineddata"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -93,8 +99,18 @@ dependencies {
     // ML Kit — Document Scanner API (capture, auto-crop, multi-page)
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
 
-    // ML Kit — on-device Text Recognition v2 (Latin script model)
+    // ML Kit — on-device Text Recognition v2, bundled models. Latin is the
+    // default; Chinese and Devanagari models (each also reads Latin) are
+    // picked by OcrService for zh / hi-mr-ne users. ML Kit has no Cyrillic
+    // or Arabic model.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+
+    // Tesseract (Apache 2.0) for Cyrillic, which ML Kit can't read. 4.8.0+
+    // ships 16 KB-aligned native libs. Models (tessdata_fast rus + eng) are
+    // bundled in assets/tessdata and copied to filesDir on first use.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.8.0")
 
     // Coil for async image loading of on-disk page images/thumbnails
     implementation("io.coil-kt:coil-compose:2.6.0")
