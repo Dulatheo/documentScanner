@@ -138,4 +138,7 @@
     <string name="subscription_trial_days_left">Prueba gratuita · quedan %1$d días</string>
     <string name="subscription_active">Tu suscripción Premium está activa.</string>
     <string name="subscription_manage">Administrar suscripción</string>
+    <string name="licenses_title">Licencias de código abierto</string>
+    <string name="licenses_intro">Esta app usa el software de código abierto que aparece a continuación. Toca un componente para leer su licencia.</string>
+    <string name="licenses_back">Atrás</string>
 </resources>

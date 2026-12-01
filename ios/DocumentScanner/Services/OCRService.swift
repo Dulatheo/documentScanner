@@ -8,6 +8,32 @@ enum OCRService {
         var lines: [OCRLine]
     }
 
+    /// Languages Vision should try, as hints alongside automatic detection:
+    /// the user's preferred languages first (so e.g. a Russian user's scans
+    /// favor Cyrillic), then every other language the `.accurate` recognizer
+    /// supports on this OS version.
+    private static func recognitionLanguages(for request: VNRecognizeTextRequest) -> [String] {
+        guard let supported = try? request.supportedRecognitionLanguages(), !supported.isEmpty else {
+            return ["en-US"]
+        }
+        var ordered: [String] = []
+        for preferred in Locale.preferredLanguages {
+            let code = Locale(identifier: preferred).language.languageCode?.identifier
+            let script = Locale(identifier: preferred).language.script?.identifier
+            for candidate in supported where !ordered.contains(candidate) {
+                let candidateLanguage = Locale.Language(identifier: candidate)
+                guard candidateLanguage.languageCode?.identifier == code else { continue }
+                // Keep zh-Hans vs zh-Hant apart when the preference names a script.
+                if let script, let candidateScript = candidateLanguage.script?.identifier, candidateScript != script {
+                    continue
+                }
+                ordered.append(candidate)
+            }
+        }
+        ordered += supported.filter { !ordered.contains($0) }
+        return ordered
+    }
+
     /// Runs recognition on a background queue and returns full text plus
     /// per-line bounding boxes (normalized, Vision convention).
     static func recognize(_ image: UIImage) async -> Result {
@@ -41,6 +67,10 @@ enum OCRService {
             }
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true
+            // Without this Vision only reads English (`en-US` is the
+            // default), so Cyrillic, CJK, Arabic etc. came back empty.
+            request.automaticallyDetectsLanguage = true
+            request.recognitionLanguages = recognitionLanguages(for: request)
 
             let handler = VNImageRequestHandler(
                 cgImage: cgImage,

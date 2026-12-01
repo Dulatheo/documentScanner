@@ -140,4 +140,7 @@
     <string name="subscription_trial_days_left">Пробный период · осталось %1$d дн.</string>
     <string name="subscription_active">Ваша подписка Premium активна.</string>
     <string name="subscription_manage">Управление подпиской</string>
+    <string name="licenses_title">Лицензии открытого ПО</string>
+    <string name="licenses_intro">Приложение использует перечисленное ниже открытое ПО. Нажмите на компонент, чтобы прочитать его лицензию.</string>
+    <string name="licenses_back">Назад</string>
 </resources>

@@ -142,4 +142,7 @@
     <string name="subscription_trial_days_left">الفترة التجريبية · تبقّى %1$d يومًا</string>
     <string name="subscription_active">اشتراكك في Premium نشط.</string>
     <string name="subscription_manage">إدارة الاشتراك</string>
+    <string name="licenses_title">تراخيص البرامج مفتوحة المصدر</string>
+    <string name="licenses_intro">يستخدم هذا التطبيق البرامج مفتوحة المصدر المدرجة أدناه. اضغط على أي مكوّن لقراءة ترخيصه.</string>
+    <string name="licenses_back">رجوع</string>
 </resources>

@@ -137,4 +137,7 @@
     <string name="subscription_trial_days_left">免费试用 · 还剩 %1$d 天</string>
     <string name="subscription_active">您的高级版订阅有效。</string>
     <string name="subscription_manage">管理订阅</string>
+    <string name="licenses_title">开源许可</string>
+    <string name="licenses_intro">本应用使用了以下开源软件。点按组件即可查看其许可证。</string>
+    <string name="licenses_back">返回</string>
 </resources>

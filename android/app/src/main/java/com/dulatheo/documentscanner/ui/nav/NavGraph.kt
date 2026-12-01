@@ -20,6 +20,7 @@ import com.dulatheo.documentscanner.ui.edit.EditScreen
 import com.dulatheo.documentscanner.ui.edit.EditViewModel
 import com.dulatheo.documentscanner.ui.home.HomeScreen
 import com.dulatheo.documentscanner.ui.home.HomeViewModel
+import com.dulatheo.documentscanner.ui.licenses.LicensesScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +41,7 @@ import kotlinx.coroutines.withContext
 private const val ROUTE_HOME = "home"
 private const val ROUTE_CAMERA = "camera"
 private const val ROUTE_EDIT = "edit"
+private const val ROUTE_LICENSES = "licenses"
 
 @Composable
 fun AppNavGraph(factory: AppViewModelFactory, toast: ToastState, premiumManager: PremiumManager) {
@@ -84,9 +86,14 @@ fun AppNavGraph(factory: AppViewModelFactory, toast: ToastState, premiumManager:
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     )
                 },
+                onOpenLicenses = { navController.navigate(ROUTE_LICENSES) },
                 premiumManager = premiumManager,
                 toast = toast,
             )
+        }
+
+        composable(ROUTE_LICENSES) {
+            LicensesScreen(onBack = { navController.popBackStack() })
         }
 
         composable(ROUTE_CAMERA) {
