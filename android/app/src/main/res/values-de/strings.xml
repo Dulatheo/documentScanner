@@ -138,4 +138,7 @@
     <string name="subscription_trial_days_left">Kostenlose Testphase · noch %1$d Tage</string>
     <string name="subscription_active">Dein Premium-Abo ist aktiv.</string>
     <string name="subscription_manage">Abo verwalten</string>
+    <string name="licenses_title">Open-Source-Lizenzen</string>
+    <string name="licenses_intro">Diese App verwendet die unten aufgeführte Open-Source-Software. Tippe auf eine Komponente, um ihre Lizenz zu lesen.</string>
+    <string name="licenses_back">Zurück</string>
 </resources>

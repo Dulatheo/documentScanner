@@ -1,0 +1,6 @@
+Google ML Kit (document scanner and text recognition), Google Play services
+and the Google Play Billing Library are proprietary Google software, used
+under the Google APIs Terms of Service and the ML Kit Terms of Service:
+
+https://developers.google.com/terms
+https://developers.google.com/ml-kit/terms

@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -108,6 +109,8 @@ fun HomeScreen(
     onScan: () -> Unit,
     /** Opens the system photo picker; picked images start a new edit session. */
     onImportFromGallery: () -> Unit,
+    /** Opens the open-source licenses screen (small button, bottom right). */
+    onOpenLicenses: () -> Unit,
     premiumManager: PremiumManager,
     toast: ToastState,
 ) {
@@ -329,6 +332,24 @@ fun HomeScreen(
                 contentDescription = stringResource(R.string.home_scan_a_document),
                 tint = Color.White,
                 modifier = Modifier.size(27.dp),
+            )
+        }
+        // Small, low-key entry to the open-source licenses, bottom right and
+        // vertically centred on the scan button.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 24.dp, bottom = 46.dp + 16.dp)
+                .size(32.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onOpenLicenses),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Outlined.Info,
+                contentDescription = stringResource(R.string.licenses_title),
+                tint = tokens.ink3,
+                modifier = Modifier.size(18.dp),
             )
         }
 

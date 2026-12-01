@@ -138,4 +138,7 @@
     <string name="subscription_trial_days_left">फ़्री ट्रायल · %1$d दिन बचे हैं</string>
     <string name="subscription_active">आपकी Premium सदस्यता सक्रिय है।</string>
     <string name="subscription_manage">सदस्यता प्रबंधित करें</string>
+    <string name="licenses_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="licenses_intro">यह ऐप नीचे दिए गए ओपन-सोर्स सॉफ़्टवेयर का उपयोग करता है। किसी कॉम्पोनेंट का लाइसेंस पढ़ने के लिए उस पर टैप करें।</string>
+    <string name="licenses_back">वापस</string>
 </resources>

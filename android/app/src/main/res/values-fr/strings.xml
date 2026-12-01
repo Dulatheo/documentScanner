@@ -138,4 +138,7 @@
     <string name="subscription_trial_days_left">Essai gratuit · %1$d jours restants</string>
     <string name="subscription_active">Votre abonnement Premium est actif.</string>
     <string name="subscription_manage">Gérer l\'abonnement</string>
+    <string name="licenses_title">Licences open source</string>
+    <string name="licenses_intro">Cette app utilise les logiciels open source ci-dessous. Touchez un composant pour lire sa licence.</string>
+    <string name="licenses_back">Retour</string>
 </resources>

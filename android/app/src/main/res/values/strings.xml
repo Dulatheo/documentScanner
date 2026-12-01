@@ -176,4 +176,7 @@
     <string name="subscription_trial_days_left">Free trial · %1$d days left</string>
     <string name="subscription_active">Your Premium subscription is active.</string>
     <string name="subscription_manage">Manage Subscription</string>
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="licenses_intro">This app is built with the open-source software listed below. Tap a component to read its license.</string>
+    <string name="licenses_back">Back</string>
 </resources>

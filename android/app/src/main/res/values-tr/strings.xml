@@ -137,4 +137,7 @@
     <string name="subscription_trial_days_left">Ücretsiz deneme · %1$d gün kaldı</string>
     <string name="subscription_active">Premium aboneliğiniz aktif.</string>
     <string name="subscription_manage">Aboneliği yönet</string>
+    <string name="licenses_title">Açık kaynak lisansları</string>
+    <string name="licenses_intro">Bu uygulama, aşağıda listelenen açık kaynak yazılımları kullanır. Lisansını okumak için bir bileşene dokun.</string>
+    <string name="licenses_back">Geri</string>
 </resources>
