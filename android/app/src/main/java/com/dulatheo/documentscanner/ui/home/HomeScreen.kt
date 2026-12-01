@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Search
@@ -140,10 +141,11 @@ fun HomeScreen(
             .background(tokens.bg)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            PrivacyNote(modifier = Modifier.padding(top = 46.dp, start = 20.dp, end = 20.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 56.dp, start = 20.dp, end = 20.dp, bottom = 4.dp),
+                    .padding(top = 10.dp, start = 20.dp, end = 20.dp, bottom = 4.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -568,5 +570,32 @@ private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(9.dp))
             Text(stringResource(R.string.home_scan_a_document), style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+/** Small privacy reassurance pinned above the header (outside the scrolling
+ * grid), so it stays visible however far the library is scrolled. Worded
+ * as "not on our servers" rather than "never leaves the device": app data
+ * is included in the user's own Google backup, and exports are shared. */
+@Composable
+private fun PrivacyNote(modifier: Modifier = Modifier) {
+    val tokens = LocalAppColors.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Filled.Lock,
+            contentDescription = null,
+            tint = tokens.ink3,
+            modifier = Modifier.size(11.dp),
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = stringResource(R.string.home_privacy_note),
+            color = tokens.ink3,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+        )
     }
 }

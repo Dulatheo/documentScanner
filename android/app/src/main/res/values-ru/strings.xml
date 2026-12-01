@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">Предыдущие покупки не найдены</string>
     <string name="toast_added_from_gallery">Добавлено из галереи</string>
     <string name="home_title">Документы</string>
+    <string name="home_privacy_note">Ваши файлы хранятся на этом устройстве, а не на наших серверах</string>
     <string name="home_nothing_saved_yet">Пока ничего не сохранено</string>
     <plurals name="home_document_count">
         <item quantity="one">%d документ</item>

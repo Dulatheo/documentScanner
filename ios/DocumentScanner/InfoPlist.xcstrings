@@ -1,0 +1,258 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - NSCameraUsageDescription",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Document Scanner الكاميرا لمسح الصفحات وإضافتها إلى مستنداتك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner verwendet die Kamera, um Seiten in deine Dokumente zu scannen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Document Scanner uses the camera to scan pages into your documents."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner usa la cámara para escanear páginas y añadirlas a tus documentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner usa la cámara para escanear páginas y agregarlas a tus documentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner utilise l’appareil photo pour numériser des pages dans vos documents."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner आपके दस्तावेज़ों में पेज स्कैन करने के लिए कैमरे का उपयोग करता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner usa la fotocamera per scansionare le pagine nei tuoi documenti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner usa a câmera para digitalizar páginas para seus documentos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner utiliza a câmara para digitalizar páginas para os seus documentos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner использует камеру, чтобы сканировать страницы в ваши документы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner, sayfaları belgelerinize taramak için kamerayı kullanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner 使用相机将页面扫描到你的文档中。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - NSPhotoLibraryAddUsageDescription",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Document Scanner حفظ عمليات المسح المُصدَّرة في مكتبة الصور."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner kann exportierte Scans in deiner Fotomediathek sichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Document Scanner can save exported scans to your photo library."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner puede guardar los escaneos exportados en tu fototeca."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner puede guardar los escaneos exportados en tu fototeca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner peut enregistrer les scans exportés dans votre photothèque."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner एक्सपोर्ट किए गए स्कैन आपकी फ़ोटो लाइब्रेरी में सहेज सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner può salvare le scansioni esportate nella tua libreria foto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner pode salvar as digitalizações exportadas na sua fototeca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner pode guardar as digitalizações exportadas na sua fototeca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner может сохранять экспортированные сканы в вашу медиатеку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner, dışa aktarılan taramaları fotoğraf arşivinize kaydedebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner 可以将导出的扫描件存储到你的照片图库。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Privacy - NSPhotoLibraryUsageDescription",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Document Scanner استيراد صور الصفحات الموجودة كصفحات في المستند."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner kann vorhandene Fotos von Seiten als Dokumentseiten importieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Document Scanner can import existing photos of pages as document pages."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner puede importar fotos existentes de páginas como páginas de documento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner puede importar fotos existentes de páginas como páginas de documento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner peut importer des photos existantes de pages comme pages de document."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner पेजों की मौजूदा फ़ोटो को दस्तावेज़ पेजों के रूप में इम्पोर्ट कर सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner può importare foto esistenti di pagine come pagine del documento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner pode importar fotos existentes de páginas como páginas do documento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Document Scanner pode importar fotografias existentes de páginas como páginas do documento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner может импортировать готовые фото страниц как страницы документа."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner, sayfaların mevcut fotoğraflarını belge sayfası olarak içe aktarabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document Scanner 可以将已有的页面照片导入为文档页面。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
