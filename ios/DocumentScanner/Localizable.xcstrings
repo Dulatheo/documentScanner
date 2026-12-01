@@ -10068,6 +10068,82 @@
         }
       }
     },
+    "Your files are stored on this device, not on our servers" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحفظ ملفاتك على هذا الجهاز، وليس على خوادمنا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Dateien werden auf diesem Gerät gespeichert, nicht auf unseren Servern"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus archivos se guardan en este dispositivo, no en nuestros servidores"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus archivos se guardan en este dispositivo, no en nuestros servidores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos fichiers sont stockés sur cet appareil, pas sur nos serveurs"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी फ़ाइलें इसी डिवाइस पर सहेजी जाती हैं, हमारे सर्वर पर नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi file sono salvati su questo dispositivo, non sui nostri server"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus arquivos ficam salvos neste dispositivo, não nos nossos servidores"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus ficheiros são guardados neste dispositivo, não nos nossos servidores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши файлы хранятся на этом устройстве, а не на наших серверах"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalarınız sunucularımızda değil, bu cihazda saklanır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的文件保存在此设备上，而不是我们的服务器上"
+          }
+        }
+      }
+    },
     "Your Premium subscription is active." : {
       "localizations" : {
         "ar" : {

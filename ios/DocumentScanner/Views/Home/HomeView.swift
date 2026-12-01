@@ -67,43 +67,47 @@ struct HomeView: View {
         ZStack(alignment: .bottom) {
             theme.bg.ignoresSafeArea()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
+            VStack(spacing: 0) {
+                privacyNote
 
-                    if documents.isEmpty {
-                        EmptyStateView(onScan: actions.startCamera)
-                            .padding(.top, 60)
-                    } else {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 20) {
-                            ForEach(documents) { document in
-                                Button {
-                                    onSelectDocument(document)
-                                } label: {
-                                    DocumentCardView(document: document)
-                                }
-                                .buttonStyle(.plain)
-                                .matchedGeometryEffect(id: documentZoomID(for: document), in: zoomNamespace)
-                                .contextMenu {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        header
+
+                        if documents.isEmpty {
+                            EmptyStateView(onScan: actions.startCamera)
+                                .padding(.top, 60)
+                        } else {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 20) {
+                                ForEach(documents) { document in
                                     Button {
-                                        renameInput = document.name
-                                        pendingRenameDocument = document
+                                        onSelectDocument(document)
                                     } label: {
-                                        Label("Rename", systemImage: "pencil")
+                                        DocumentCardView(document: document)
                                     }
-                                    Button(role: .destructive) {
-                                        pendingDeleteDocument = document
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
+                                    .buttonStyle(.plain)
+                                    .matchedGeometryEffect(id: documentZoomID(for: document), in: zoomNamespace)
+                                    .contextMenu {
+                                        Button {
+                                            renameInput = document.name
+                                            pendingRenameDocument = document
+                                        } label: {
+                                            Label("Rename", systemImage: "pencil")
+                                        }
+                                        Button(role: .destructive) {
+                                            pendingDeleteDocument = document
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 150)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 150)
             }
 
             bottomFade
@@ -162,6 +166,26 @@ struct HomeView: View {
             }
             Button("Cancel", role: .cancel) { pendingRenameDocument = nil }
         }
+    }
+
+    /// Small privacy reassurance pinned above the scrolling content, so it
+    /// stays visible however far the library is scrolled. Worded as "not on
+    /// our servers" rather than "never leaves the device": the pages folder
+    /// is part of the user's own iCloud backup, and exports are shared.
+    private var privacyNote: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 9, weight: .semibold))
+            Text("Your files are stored on this device, not on our servers")
+                .font(.system(size: 11))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundColor(theme.ink3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 6)
+        .padding(.bottom, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private var header: some View {

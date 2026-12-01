@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">لم يتم العثور على مشتريات سابقة</string>
     <string name="toast_added_from_gallery">تمت الإضافة من المعرض</string>
     <string name="home_title">المستندات</string>
+    <string name="home_privacy_note">تُحفظ ملفاتك على هذا الجهاز، وليس على خوادمنا</string>
     <string name="home_nothing_saved_yet">لا يوجد شيء محفوظ بعد</string>
     <plurals name="home_document_count">
         <item quantity="zero">لا توجد مستندات</item>

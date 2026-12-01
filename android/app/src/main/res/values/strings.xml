@@ -18,6 +18,7 @@
 
     <!-- Home (DESIGN_SPEC §4.1) -->
     <string name="home_title">Documents</string>
+    <string name="home_privacy_note">Your files are stored on this device, not on our servers</string>
     <string name="home_nothing_saved_yet">Nothing saved yet</string>
     <plurals name="home_document_count">
         <item quantity="one">%d document</item>

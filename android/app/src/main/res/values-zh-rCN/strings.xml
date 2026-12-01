@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">未找到以前的购买记录</string>
     <string name="toast_added_from_gallery">已从相册添加</string>
     <string name="home_title">文档</string>
+    <string name="home_privacy_note">你的文件保存在此设备上，而不是我们的服务器上</string>
     <string name="home_nothing_saved_yet">尚未保存任何内容</string>
     <plurals name="home_document_count">
         <item quantity="other">%d 个文档</item>

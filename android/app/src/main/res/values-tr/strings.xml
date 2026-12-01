@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">Önceki bir satın alma bulunamadı</string>
     <string name="toast_added_from_gallery">Galeriden eklendi</string>
     <string name="home_title">Belgeler</string>
+    <string name="home_privacy_note">Dosyalarınız sunucularımızda değil, bu cihazda saklanır</string>
     <string name="home_nothing_saved_yet">Henüz kaydedilen bir şey yok</string>
     <plurals name="home_document_count">
         <item quantity="one">%d belge</item>

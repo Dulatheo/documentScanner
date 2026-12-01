@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">कोई पिछली खरीदारी नहीं मिली</string>
     <string name="toast_added_from_gallery">गैलरी से जोड़ा गया</string>
     <string name="home_title">दस्तावेज़</string>
+    <string name="home_privacy_note">आपकी फ़ाइलें इसी डिवाइस पर सहेजी जाती हैं, हमारे सर्वर पर नहीं</string>
     <string name="home_nothing_saved_yet">अभी तक कुछ सेव नहीं हुआ</string>
     <plurals name="home_document_count">
         <item quantity="one">%d दस्तावेज़</item>

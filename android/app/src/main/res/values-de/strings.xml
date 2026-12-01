@@ -12,6 +12,7 @@
     <string name="toast_no_purchase_found">Kein früherer Kauf gefunden</string>
     <string name="toast_added_from_gallery">Aus der Galerie hinzugefügt</string>
     <string name="home_title">Dokumente</string>
+    <string name="home_privacy_note">Deine Dateien werden auf diesem Gerät gespeichert, nicht auf unseren Servern</string>
     <string name="home_nothing_saved_yet">Noch nichts gespeichert</string>
     <plurals name="home_document_count">
         <item quantity="one">%d Dokument</item>
