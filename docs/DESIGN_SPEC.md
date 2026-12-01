@@ -833,10 +833,21 @@ cached.
     page; Android: `OoxmlUtil.ensureOcrLines`), so the export always
     reflects the page's actual text regardless of what the user did during
     editing.
-  - **PPTX**: one slide per page, each a full-bleed picture of the
-    flattened page (same rendering as JPG export) sized to a fixed
-    US-Letter-proportioned slide (7.5in × 10in) so the image doesn't need
-    aspect-fit math. No real "slide content" beyond the page image itself.
+  - **PPTX**: one slide per page, each a picture of the flattened page
+    (same rendering as JPG export). No real "slide content" beyond the page
+    image itself. **2026-12 fix (iOS + Android):** the package was missing
+    parts PowerPoint requires — the slide master had no theme
+    (`ppt/theme/theme1.xml`) and slides had no relationship to their
+    layout — so PowerPoint reported the file as damaged and offered a
+    repair (Keynote/Quick Look were lenient). Both are now written, plus
+    `presProps.xml` and master `txStyles`. The slide was also a fixed
+    7.5in × 10in with the page stretched to fill it, distorting A4 (0.707)
+    and landscape pages; now the slide is 21cm wide with its height from
+    the first page's aspect ratio (clamped to PowerPoint's 1–56in range),
+    and every page is aspect-fit and centered. An empty document writes
+    one blank slide instead of pointing at a slide that doesn't exist.
+    Android streams pages one bitmap at a time and writes
+    `presentation.xml` last, once the first page's size is known.
   - **iOS**: `OOXMLZipWriter` — Foundation has no ZIP writer, and pulling
     in a compression library just for a few KB of XML wasn't worth it, so
     every entry is written **stored** (uncompressed), which is fully legal
