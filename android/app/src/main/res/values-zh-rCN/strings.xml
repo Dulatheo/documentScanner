@@ -91,6 +91,7 @@
     <string name="export_password_protect_pdf">为 PDF 设置密码保护</string>
     <string name="export_protect_pdf_title">保护 PDF</string>
     <string name="export_protect_pdf_body">打开此 PDF 的任何人都需要输入此密码。</string>
+    <string name="export_failed">无法导出文件，请重试。</string>
     <string name="export_password_label">密码</string>
     <string name="export_protect_suggest_title">要保护此 PDF 吗？</string>
     <string name="export_protect_suggest_body">添加密码后，只有知道密码的人才能打开此文件。此功能需要高级版。</string>

@@ -94,6 +94,7 @@
     <string name="export_password_protect_pdf">Защита PDF паролем</string>
     <string name="export_protect_pdf_title">Защитить PDF</string>
     <string name="export_protect_pdf_body">Для открытия этого PDF потребуется этот пароль.</string>
+    <string name="export_failed">Не удалось экспортировать файл. Попробуйте ещё раз.</string>
     <string name="export_password_label">Пароль</string>
     <string name="export_protect_suggest_title">Защитить этот PDF?</string>
     <string name="export_protect_suggest_body">Добавьте пароль, чтобы открыть файл могли только те, у кого он есть. Доступно в Premium.</string>

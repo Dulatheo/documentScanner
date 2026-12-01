@@ -114,6 +114,7 @@
     <string name="export_password_protect_pdf">Password-protect PDF</string>
     <string name="export_protect_pdf_title">Protect PDF</string>
     <string name="export_protect_pdf_body">Anyone opening this PDF will need this password.</string>
+    <string name="export_failed">Couldn\'t export the file. Please try again.</string>
     <string name="export_password_label">Password</string>
     <string name="export_protect_suggest_title">Protect this PDF?</string>
     <string name="export_protect_suggest_body">Add a password so only people who have it can open this file. Available with Premium.</string>
