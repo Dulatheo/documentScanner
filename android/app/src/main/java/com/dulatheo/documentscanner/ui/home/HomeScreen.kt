@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
@@ -105,6 +106,8 @@ fun HomeScreen(
      * with it directly instead of a second fetch by id. */
     onOpenDocument: (DocumentWithDetails) -> Unit,
     onScan: () -> Unit,
+    /** Opens the system photo picker; picked images start a new edit session. */
+    onImportFromGallery: () -> Unit,
     premiumManager: PremiumManager,
     toast: ToastState,
 ) {
@@ -290,6 +293,27 @@ fun HomeScreen(
                     )
                 )
         )
+        // Gallery import, stacked above the scan button (DESIGN_SPEC §4.1) —
+        // shown whether or not the library is empty, so a first document can
+        // come from existing photos too.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 46.dp + 64.dp + 12.dp)
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(tokens.surface)
+                .border(1.dp, tokens.line, CircleShape)
+                .clickable(onClick = onImportFromGallery),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.PhotoLibrary,
+                contentDescription = stringResource(R.string.home_import_from_gallery),
+                tint = tokens.ink2,
+                modifier = Modifier.size(18.dp),
+            )
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

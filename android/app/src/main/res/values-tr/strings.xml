@@ -10,6 +10,7 @@
     <string name="toast_welcome_premium">Premium\'a hoş geldiniz!</string>
     <string name="toast_purchases_restored">Satın alımlar geri yüklendi</string>
     <string name="toast_no_purchase_found">Önceki bir satın alma bulunamadı</string>
+    <string name="toast_added_from_gallery">Galeriden eklendi</string>
     <string name="home_title">Belgeler</string>
     <string name="home_nothing_saved_yet">Henüz kaydedilen bir şey yok</string>
     <plurals name="home_document_count">
@@ -25,6 +26,7 @@
     <string name="home_rename_document_title">Belgeyi yeniden adlandır</string>
     <string name="home_document_name_label">Belge adı</string>
     <string name="home_scan_a_document">Belge tara</string>
+    <string name="home_import_from_gallery">Galeriden içe aktar</string>
     <string name="home_empty_state_title">Henüz belge yok</string>
     <string name="home_empty_state_body">Taranan belgeler burada saklanır. Başlamak için kamerayı bir sayfaya doğrultun.</string>
     <string name="camera_opening">Kamera açılıyor…</string>

@@ -14,6 +14,7 @@
     <string name="toast_welcome_premium">Welcome to Premium!</string>
     <string name="toast_purchases_restored">Purchases restored</string>
     <string name="toast_no_purchase_found">No previous purchase found</string>
+    <string name="toast_added_from_gallery">Added from gallery</string>
 
     <!-- Home (DESIGN_SPEC §4.1) -->
     <string name="home_title">Documents</string>
@@ -32,6 +33,7 @@
     <string name="home_rename_document_title">Rename document</string>
     <string name="home_document_name_label">Document name</string>
     <string name="home_scan_a_document">Scan a document</string>
+    <string name="home_import_from_gallery">Import from gallery</string>
     <string name="home_empty_state_title">No documents yet</string>
     <string name="home_empty_state_body">Scanned documents are saved here. Point your camera at a page to begin.</string>
 

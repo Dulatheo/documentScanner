@@ -228,24 +228,22 @@ struct HomeView: View {
 
     private var scanButton: some View {
         VStack(spacing: 12) {
-            if !documents.isEmpty {
-                Button {
-                    actions.startPhotoImport()
-                } label: {
-                    Image(systemName: "photo.on.rectangle")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(theme.ink2)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(theme.surface))
-                        .overlay(Circle().stroke(theme.line, lineWidth: 1))
-                }
-                // `Text(...)`, not a bare literal — `accessibilityLabel`
-                // has both a `Text`-taking overload (localizes, like
-                // `Text(_:)` does) and a generic `StringProtocol` one
-                // (verbatim); forcing `Text` here is unambiguous, where a
-                // bare literal argument risks Swift picking either.
-                .accessibilityLabel(Text("Import from Photos"))
+            Button {
+                actions.startPhotoImport()
+            } label: {
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(theme.ink2)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(theme.surface))
+                    .overlay(Circle().stroke(theme.line, lineWidth: 1))
             }
+            // `Text(...)`, not a bare literal — `accessibilityLabel`
+            // has both a `Text`-taking overload (localizes, like
+            // `Text(_:)` does) and a generic `StringProtocol` one
+            // (verbatim); forcing `Text` here is unambiguous, where a
+            // bare literal argument risks Swift picking either.
+            .accessibilityLabel(Text("Import from Photos"))
             Button {
                 actions.startCamera()
             } label: {

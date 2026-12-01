@@ -10,6 +10,7 @@
     <string name="toast_welcome_premium">Добро пожаловать в Premium!</string>
     <string name="toast_purchases_restored">Покупки восстановлены</string>
     <string name="toast_no_purchase_found">Предыдущие покупки не найдены</string>
+    <string name="toast_added_from_gallery">Добавлено из галереи</string>
     <string name="home_title">Документы</string>
     <string name="home_nothing_saved_yet">Пока ничего не сохранено</string>
     <plurals name="home_document_count">
@@ -28,6 +29,7 @@
     <string name="home_rename_document_title">Переименовать документ</string>
     <string name="home_document_name_label">Название документа</string>
     <string name="home_scan_a_document">Отсканировать документ</string>
+    <string name="home_import_from_gallery">Импорт из галереи</string>
     <string name="home_empty_state_title">Пока нет документов</string>
     <string name="home_empty_state_body">Отсканированные документы сохраняются здесь. Наведите камеру на страницу, чтобы начать.</string>
     <string name="camera_opening">Открытие камеры…</string>

@@ -10,6 +10,7 @@
     <string name="toast_welcome_premium">Premium में आपका स्वागत है!</string>
     <string name="toast_purchases_restored">खरीदारी बहाल कर दी गई</string>
     <string name="toast_no_purchase_found">कोई पिछली खरीदारी नहीं मिली</string>
+    <string name="toast_added_from_gallery">गैलरी से जोड़ा गया</string>
     <string name="home_title">दस्तावेज़</string>
     <string name="home_nothing_saved_yet">अभी तक कुछ सेव नहीं हुआ</string>
     <plurals name="home_document_count">
@@ -26,6 +27,7 @@
     <string name="home_rename_document_title">दस्तावेज़ का नाम बदलें</string>
     <string name="home_document_name_label">दस्तावेज़ का नाम</string>
     <string name="home_scan_a_document">दस्तावेज़ स्कैन करें</string>
+    <string name="home_import_from_gallery">गैलरी से इंपोर्ट करें</string>
     <string name="home_empty_state_title">अभी तक कोई दस्तावेज़ नहीं</string>
     <string name="home_empty_state_body">स्कैन किए गए दस्तावेज़ यहाँ सेव होते हैं। शुरू करने के लिए कैमरे को किसी पेज पर पॉइंट करें।</string>
     <string name="camera_opening">कैमरा खोला जा रहा है…</string>
