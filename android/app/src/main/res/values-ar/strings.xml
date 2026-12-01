@@ -10,6 +10,7 @@
     <string name="toast_welcome_premium">مرحبًا بك في Premium!</string>
     <string name="toast_purchases_restored">تمت استعادة المشتريات</string>
     <string name="toast_no_purchase_found">لم يتم العثور على مشتريات سابقة</string>
+    <string name="toast_added_from_gallery">تمت الإضافة من المعرض</string>
     <string name="home_title">المستندات</string>
     <string name="home_nothing_saved_yet">لا يوجد شيء محفوظ بعد</string>
     <plurals name="home_document_count">
@@ -30,6 +31,7 @@
     <string name="home_rename_document_title">إعادة تسمية المستند</string>
     <string name="home_document_name_label">اسم المستند</string>
     <string name="home_scan_a_document">مسح مستند ضوئيًا</string>
+    <string name="home_import_from_gallery">استيراد من المعرض</string>
     <string name="home_empty_state_title">لا توجد مستندات بعد</string>
     <string name="home_empty_state_body">تُحفظ المستندات الممسوحة ضوئيًا هنا. وجّه الكاميرا نحو صفحة للبدء.</string>
     <string name="camera_opening">جارٍ فتح الكاميرا…</string>

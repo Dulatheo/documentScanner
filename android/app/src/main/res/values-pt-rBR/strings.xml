@@ -10,6 +10,7 @@
     <string name="toast_welcome_premium">Bem-vindo ao Premium!</string>
     <string name="toast_purchases_restored">Compras restauradas</string>
     <string name="toast_no_purchase_found">Nenhuma compra anterior encontrada</string>
+    <string name="toast_added_from_gallery">Adicionado da galeria</string>
     <string name="home_title">Documentos</string>
     <string name="home_nothing_saved_yet">Nada salvo ainda</string>
     <plurals name="home_document_count">
@@ -26,6 +27,7 @@
     <string name="home_rename_document_title">Renomear documento</string>
     <string name="home_document_name_label">Nome do documento</string>
     <string name="home_scan_a_document">Digitalizar um documento</string>
+    <string name="home_import_from_gallery">Importar da galeria</string>
     <string name="home_empty_state_title">Nenhum documento ainda</string>
     <string name="home_empty_state_body">Os documentos digitalizados são salvos aqui. Aponte a câmera para uma página para começar.</string>
     <string name="camera_opening">Abrindo a câmera…</string>

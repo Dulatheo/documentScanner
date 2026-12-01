@@ -1,11 +1,18 @@
 package com.dulatheo.documentscanner.ui.nav
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dulatheo.documentscanner.R
 import com.dulatheo.documentscanner.ui.camera.CameraScreen
+import com.dulatheo.documentscanner.data.DraftPage
 import com.dulatheo.documentscanner.ui.camera.ScanSessionViewModel
 import com.dulatheo.documentscanner.ui.components.ToastState
 import com.dulatheo.documentscanner.service.PremiumManager
@@ -13,6 +20,9 @@ import com.dulatheo.documentscanner.ui.edit.EditScreen
 import com.dulatheo.documentscanner.ui.edit.EditViewModel
 import com.dulatheo.documentscanner.ui.home.HomeScreen
 import com.dulatheo.documentscanner.ui.home.HomeViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * State machine per DESIGN_SPEC.md §4: home → camera → edit →
@@ -39,6 +49,29 @@ fun AppNavGraph(factory: AppViewModelFactory, toast: ToastState, premiumManager:
     NavHost(navController = navController, startDestination = ROUTE_HOME) {
         composable(ROUTE_HOME) {
             val homeViewModel: HomeViewModel = viewModel(factory = factory)
+            val scope = rememberCoroutineScope()
+            val addedFromGalleryToast = stringResource(R.string.toast_added_from_gallery)
+            // Gallery import straight from Home (parity with iOS), bypassing
+            // the ML Kit scanner: picked photos start uncropped, the same way
+            // the scanner hands over its own pages.
+            val galleryLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.PickMultipleVisualMedia(maxItems = 20)
+            ) { uris ->
+                if (uris.isEmpty()) return@rememberLauncherForActivityResult
+                scope.launch {
+                    val storage = scanSession.imageStorage
+                    val draftPages = withContext(Dispatchers.IO) {
+                        uris.map { uri ->
+                            val original = storage.importFromUri(uri)
+                            val working = storage.duplicate(original)
+                            DraftPage(imagePath = working, originalImagePath = original)
+                        }
+                    }
+                    scanSession.startSession(draftPages)
+                    toast.show(addedFromGalleryToast)
+                    navController.navigate(ROUTE_EDIT)
+                }
+            }
             HomeScreen(
                 viewModel = homeViewModel,
                 onOpenDocument = { document ->
@@ -46,6 +79,11 @@ fun AppNavGraph(factory: AppViewModelFactory, toast: ToastState, premiumManager:
                     navController.navigate(ROUTE_EDIT)
                 },
                 onScan = { navController.navigate(ROUTE_CAMERA) },
+                onImportFromGallery = {
+                    galleryLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
                 premiumManager = premiumManager,
                 toast = toast,
             )
