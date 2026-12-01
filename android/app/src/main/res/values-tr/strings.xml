@@ -14,6 +14,7 @@
     <string name="home_title">Belgeler</string>
     <string name="home_nothing_saved_yet">Henüz kaydedilen bir şey yok</string>
     <plurals name="home_document_count">
+        <item quantity="one">%d belge</item>
         <item quantity="other">%d belge</item>
     </plurals>
     <string name="home_empty_with_limit">Henüz kaydedilen bir şey yok · %1$d ücretsiz belge</string>
