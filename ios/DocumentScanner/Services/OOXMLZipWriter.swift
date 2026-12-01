@@ -135,19 +135,31 @@ private extension Data {
 
 /// Shared XML-escaping helper for the hand-rolled OOXML writers.
 enum XMLEscape {
+    /// Escapes markup characters and drops characters XML 1.0 forbids
+    /// outright (control characters, U+FFFE/U+FFFF) — OCR occasionally
+    /// emits them, and a single one makes Word/Excel reject the file.
     static func text(_ s: String) -> String {
         var out = ""
         out.reserveCapacity(s.count)
-        for ch in s {
-            switch ch {
+        for scalar in s.unicodeScalars {
+            switch scalar {
             case "&": out += "&amp;"
             case "<": out += "&lt;"
             case ">": out += "&gt;"
             case "\"": out += "&quot;"
             case "'": out += "&apos;"
-            default: out.append(ch)
+            default:
+                guard isAllowedInXML(scalar.value) else { continue }
+                out.unicodeScalars.append(scalar)
             }
         }
         return out
+    }
+
+    private static func isAllowedInXML(_ v: UInt32) -> Bool {
+        v == 0x9 || v == 0xA || v == 0xD
+            || (0x20...0xD7FF).contains(v)
+            || (0xE000...0xFFFD).contains(v)
+            || (0x10000...0x10FFFF).contains(v)
     }
 }

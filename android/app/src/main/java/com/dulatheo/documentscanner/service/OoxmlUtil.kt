@@ -40,20 +40,31 @@ internal object OoxmlUtil {
         return sb.toString()
     }
 
+    /** Escapes markup characters and drops characters XML 1.0 forbids
+     * outright (control characters, U+FFFE/U+FFFF, unpaired surrogates) —
+     * OCR occasionally emits them, and a single one makes Word/Excel/
+     * PowerPoint reject the file. */
     fun xmlEscape(s: String): String {
         val sb = StringBuilder(s.length)
-        for (c in s) {
-            when (c) {
-                '&' -> sb.append("&amp;")
-                '<' -> sb.append("&lt;")
-                '>' -> sb.append("&gt;")
-                '"' -> sb.append("&quot;")
-                '\'' -> sb.append("&apos;")
-                else -> sb.append(c)
+        var i = 0
+        while (i < s.length) {
+            val cp = s.codePointAt(i)
+            i += Character.charCount(cp)
+            when (cp) {
+                '&'.code -> sb.append("&amp;")
+                '<'.code -> sb.append("&lt;")
+                '>'.code -> sb.append("&gt;")
+                '"'.code -> sb.append("&quot;")
+                '\''.code -> sb.append("&apos;")
+                else -> if (isAllowedInXml(cp)) sb.appendCodePoint(cp)
             }
         }
         return sb.toString()
     }
+
+    private fun isAllowedInXml(cp: Int): Boolean =
+        cp == 0x9 || cp == 0xA || cp == 0xD ||
+            cp in 0x20..0xD7FF || cp in 0xE000..0xFFFD || cp in 0x10000..0x10FFFF
 }
 
 internal fun ZipOutputStream.writeEntry(name: String, content: String) {

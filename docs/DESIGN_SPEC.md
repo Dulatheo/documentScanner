@@ -788,7 +788,28 @@ cached.
       size-based approximation, not a real style detection; likewise table
       detection is geometric guesswork, not layout recognition.
   - **XLSX**: one worksheet per page (using inline strings, so no
-    shared-strings table is needed). Reuses the *same* `DocxTableDetector`
+    shared-strings table is needed).
+    - **iOS and Android (2026-12) — page grid** (`XlsxGridLayout`: iOS in
+      `XlsxExportService.swift`, Android in `XlsxGridLayout.kt`, same
+      constants). A scanned transcript (two 6-column tables
+      side by side) exported with every OCR fragment on its own row in
+      column A, because `DocxTableDetector` needs consecutive rows with the
+      same cell count. Both platforms now rebuild a grid for the whole page: lines are
+      split at wide word gaps into fragments; the page slope is estimated
+      from word centers along long lines and removed (on a wide table a
+      ~1° tilt shifts a row by more than its height); fragments with
+      matching vertical centers form a row; fragment left edges from
+      multi-fragment rows are clustered (±1.2% width) and clusters used by
+      ≥3 rows become columns, other fragments snapping to the nearest column
+      at or left of them. Plain numbers become numeric cells; column widths
+      follow content (capped). A centered title line snaps to whichever
+      column starts at or left of it, so it may land in B rather than A.
+      The XML escape (iOS `XMLEscape`, Android `OoxmlUtil.xmlEscape`, shared
+      by DOCX/XLSX) now also drops characters XML 1.0 forbids (OCR emitted
+      U+FFFF, which made the file unreadable). Android's ML Kit boxes are
+      top-left-origin, so its port skips iOS's Vision y flip. Unit test:
+      `XlsxGridLayoutTest` (two side-by-side tables, tilted).
+    - Older logic (replaced on both platforms): reused the *same* `DocxTableDetector`
     table detection DOCX's export uses (above) rather than its own separate
     logic — a run of lines detected as a grid-like table spreads its cells
     across columns A, B, C… one spreadsheet row per detected table row;
