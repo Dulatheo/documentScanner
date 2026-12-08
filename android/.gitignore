@@ -12,3 +12,8 @@ local.properties
 /app/release
 *.hprof
 /gradle/wrapper/gradle-wrapper.jar
+
+# Release signing secrets — never commit
+keystore.properties
+*.jks
+*.keystore
