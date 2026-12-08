@@ -25,6 +25,7 @@
     <string name="home_premium_for_unlimited">Premium без ограничений</string>
     <string name="home_search_documents">Поиск документов</string>
     <string name="home_search_by_name">Поиск по названию</string>
+    <string name="home_search_no_results">Нет документов по запросу «%1$s»</string>
     <string name="home_rename">Переименовать</string>
     <string name="home_delete_document_confirm_title">Удалить «%1$s»?</string>
     <string name="home_rename_document_title">Переименовать документ</string>

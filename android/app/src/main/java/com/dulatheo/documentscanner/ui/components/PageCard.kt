@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -20,6 +21,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -62,10 +64,15 @@ fun PageCard(
 ) {
     val tokens = LocalAppColors.current
     var displaySize by remember { mutableStateOf(IntSize.Zero) }
+    // The card takes the image's own aspect ratio once it is known, so its
+    // measured size (which the Crop/Sign overlays and their callers map
+    // coordinates against) is exactly the drawn image — no letterboxing for
+    // pages taller than the available space.
+    var imageAspect by remember(imagePath) { mutableStateOf<Float?>(null) }
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .let { m -> imageAspect?.let { m.aspectRatio(it) } ?: m.fillMaxWidth() }
             .clip(RoundedCornerShape(4.dp))
             .background(tokens.paper)
             .border(1.dp, tokens.line, RoundedCornerShape(4.dp)),
@@ -79,6 +86,11 @@ fun PageCard(
                 model = imagePath,
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth(),
+                contentScale = ContentScale.FillWidth,
+                onSuccess = { state ->
+                    val size = state.painter.intrinsicSize
+                    if (size.width > 0f && size.height > 0f) imageAspect = size.width / size.height
+                },
                 colorFilter = if (brightness != 0f || contrast != 1f) {
                     ColorFilter.colorMatrix(ColorMatrix(brightnessContrastMatrixValues(brightness, contrast, zeroToOneDomain = true)))
                 } else null,

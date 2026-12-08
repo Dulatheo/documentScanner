@@ -20,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import com.dulatheo.documentscanner.util.brightnessContrastMatrixValues
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -44,6 +47,9 @@ fun DocumentCard(
      * "manage this item" affordance, so it doesn't need its own visible
      * button crowding the card. */
     onLongClick: (() -> Unit)? = null,
+    /** The first page's Adjust values, so the thumbnail matches the page. */
+    brightness: Float = 0f,
+    contrast: Float = 1f,
 ) {
     val tokens = LocalAppColors.current
     Column(modifier = modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
@@ -61,6 +67,11 @@ fun DocumentCard(
                     contentDescription = name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
+                    // A page's top (title, header) is what identifies it.
+                    alignment = Alignment.TopCenter,
+                    colorFilter = if (brightness != 0f || contrast != 1f) {
+                        ColorFilter.colorMatrix(ColorMatrix(brightnessContrastMatrixValues(brightness, contrast, zeroToOneDomain = true)))
+                    } else null,
                 )
             } else {
                 PaperLinesPlaceholder(lineColor = tokens.paperLine)

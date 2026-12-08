@@ -23,6 +23,7 @@
     <string name="home_premium_for_unlimited">अनलिमिटेड के लिए Premium लें</string>
     <string name="home_search_documents">दस्तावेज़ खोजें</string>
     <string name="home_search_by_name">नाम से खोजें</string>
+    <string name="home_search_no_results">“%1$s” से मेल खाता कोई दस्तावेज़ नहीं</string>
     <string name="home_rename">नाम बदलें</string>
     <string name="home_delete_document_confirm_title">क्या “%1$s” को डिलीट करें?</string>
     <string name="home_rename_document_title">दस्तावेज़ का नाम बदलें</string>

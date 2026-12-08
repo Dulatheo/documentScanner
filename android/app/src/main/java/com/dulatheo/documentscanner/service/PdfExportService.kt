@@ -11,18 +11,14 @@ import java.io.FileOutputStream
 /**
  * Builds a multi-page PDF from page images via `android.graphics.pdf.PdfDocument`.
  *
- * Searchable text layer, simplified: `PdfDocument` has no first-class "invisible
- * text layer" API the way PDFKit/PDFKit-on-iOS does (no `PDFTextLayer` /
- * text-annotation concept). To approximate a searchable page, when OCR text
- * is available we draw each recognized line as real text glyphs at its
- * original position with a fully transparent [Paint] (alpha = 0) on top of
- * the page image, sized to match the line's bounding box. Because the text
- * is drawn through the standard Canvas text APIs, the resulting content
- * stream contains real text-showing operators lined up with the image, which
- * most PDF viewers (Google Drive, Adobe Reader, macOS Preview, browsers) will
- * index and let users select/search — but this is a best-effort emulation,
- * not a guaranteed-conformant PDF "invisible text layer"; some strict readers
- * may not expose it as selectable text. See DESIGN_SPEC.md §4.5.
+ * Searchable text layer: `PdfDocument` has no "invisible text" render mode,
+ * and its Skia PDF backend drops any draw whose paint is fully transparent —
+ * so drawing the OCR text with alpha 0 (an earlier approach) produced no text
+ * in the PDF at all. Instead each recognized line is drawn as ordinary opaque
+ * glyphs at its bounding box *first*, and the opaque page image is drawn on
+ * top of it. The text-showing operators stay in the content stream (Skia does
+ * no occlusion culling), so viewers can search/select the text, while the
+ * image hides the glyphs visually. See DESIGN_SPEC.md §4.5.
  */
 class PdfExportService {
 
@@ -44,12 +40,11 @@ class PdfExportService {
                 ).create()
                 val page = document.startPage(pageInfo)
                 val canvas = page.canvas
-                canvas.drawBitmap(bitmap, 0f, 0f, null)
 
                 if (pageInput.ocrLines.isNotEmpty()) {
-                    val invisiblePaint = Paint().apply {
+                    val textPaint = Paint().apply {
                         isAntiAlias = true
-                        color = 0x00000000 // fully transparent — alpha 0
+                        color = android.graphics.Color.BLACK // hidden under the page image
                         style = Paint.Style.FILL
                     }
                     for (line in pageInput.ocrLines) {
@@ -60,20 +55,22 @@ class PdfExportService {
                             line.bottom * bitmap.height,
                         )
                         val lineHeightPx = (box.bottom - box.top).coerceAtLeast(1f)
-                        invisiblePaint.textSize = lineHeightPx * 0.9f
+                        textPaint.textSize = lineHeightPx * 0.9f
                         // Shrink/expand horizontally so the glyph run roughly
                         // spans the original line width (keeps search hits'
                         // approximate position sane even though we're not
                         // doing true per-glyph layout).
-                        val measured = invisiblePaint.measureText(line.text)
+                        val measured = textPaint.measureText(line.text)
                         val targetWidth = (box.right - box.left).coerceAtLeast(1f)
                         if (measured > 0f) {
-                            invisiblePaint.textScaleX = targetWidth / measured
+                            textPaint.textScaleX = targetWidth / measured
                         }
-                        canvas.drawText(line.text, box.left, box.bottom, invisiblePaint)
-                        invisiblePaint.textScaleX = 1f
+                        canvas.drawText(line.text, box.left, box.bottom, textPaint)
+                        textPaint.textScaleX = 1f
                     }
                 }
+                // Drawn after the text so the image covers it (see class doc).
+                canvas.drawBitmap(bitmap, 0f, 0f, null)
 
                 document.finishPage(page)
                 bitmap.recycle()

@@ -69,7 +69,12 @@ class ImageStorage(private val context: Context) {
 
     fun newExportFile(baseName: String, extension: String): File {
         val safeName = baseName.ifBlank { "document" }
-            .replace(Regex("[^A-Za-z0-9-_ ]"), "_")
+            // Keep letters/digits of any script (document names are often
+            // non-Latin), drop path separators and other unsafe characters.
+            .replace(Regex("[^\\p{L}\\p{N} ._-]"), "_")
+            .trim()
+            .take(80)
+            .ifBlank { "document" }
         return File(exportsDir, "$safeName.$extension")
     }
 }

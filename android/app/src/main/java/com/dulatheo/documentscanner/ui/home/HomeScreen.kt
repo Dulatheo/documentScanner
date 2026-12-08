@@ -48,6 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -118,7 +121,9 @@ fun HomeScreen(
     val tokens = LocalAppColors.current
     val documents by viewModel.documents.collectAsState()
     val query by viewModel.searchQuery.collectAsState()
+    val totalCount by viewModel.totalCount.collectAsState()
     var searchOpen by remember { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
     var showPaywall by remember { mutableStateOf(false) }
     var showSubscriptionInfo by remember { mutableStateOf(false) }
     // Observed (not just read) so Home recomposes when a purchase, restore
@@ -156,10 +161,10 @@ fun HomeScreen(
                         color = tokens.ink,
                     )
                     val isPremiumNow = isPremium
-                    val showPremiumLink = !isPremiumNow && documents.isNotEmpty()
+                    val showPremiumLink = !isPremiumNow && totalCount > 0
                     Row(modifier = Modifier.padding(top = 5.dp)) {
                         Text(
-                            text = documentCountPrefix(documents.size, isPremium),
+                            text = documentCountPrefix(totalCount, isPremium),
                             style = MaterialTheme.typography.bodySmall,
                             color = tokens.ink3,
                         )
@@ -190,14 +195,18 @@ fun HomeScreen(
                             }
                         },
                     )
-                    if (documents.isNotEmpty() || query.isNotEmpty()) {
+                    if (totalCount > 0 || query.isNotEmpty()) {
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
                                 .background(tokens.surface)
                                 .border(1.dp, tokens.line, CircleShape)
-                                .clickable { searchOpen = !searchOpen },
+                                .clickable {
+                                    searchOpen = !searchOpen
+                                    // A closed search must not keep filtering the grid.
+                                    if (!searchOpen) viewModel.onQueryChange("")
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -208,6 +217,14 @@ fun HomeScreen(
                             )
                         }
                     }
+                }
+            }
+
+            LaunchedEffect(searchOpen) {
+                if (searchOpen) {
+                    // Wait for AnimatedVisibility to attach the field.
+                    kotlinx.coroutines.delay(50)
+                    runCatching { searchFocus.requestFocus() }
                 }
             }
 
@@ -227,6 +244,9 @@ fun HomeScreen(
                         singleLine = true,
                         textStyle = TextStyle(color = tokens.ink, fontSize = 14.sp),
                         cursorBrush = Brush.verticalGradient(listOf(tokens.accent, tokens.accent)),
+                        // Full width, so the whole field (not just the
+                        // placeholder's width) takes the tap.
+                        modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                         decorationBox = { inner ->
                             Box {
                                 if (query.isEmpty()) {
@@ -239,8 +259,20 @@ fun HomeScreen(
                 }
             }
 
-            if (documents.isEmpty() && query.isEmpty()) {
+            if (totalCount == 0 && query.isEmpty()) {
                 EmptyState(onScan = onScan, modifier = Modifier.weight(1f))
+            } else if (documents.isEmpty() && query.isNotEmpty()) {
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Text(
+                        stringResource(R.string.home_search_no_results, query),
+                        color = tokens.ink2,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
@@ -258,6 +290,8 @@ fun HomeScreen(
                                 thumbnailPath = doc.orderedPages.firstOrNull()?.imagePath,
                                 onClick = { onOpenDocument(doc) },
                                 onLongClick = { actionMenuDocumentId = doc.document.id },
+                                brightness = doc.orderedPages.firstOrNull()?.brightness ?: 0f,
+                                contrast = doc.orderedPages.firstOrNull()?.contrast ?: 1f,
                             )
                             DropdownMenu(
                                 expanded = actionMenuDocumentId == doc.document.id,

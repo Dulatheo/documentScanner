@@ -42,6 +42,7 @@ fun CropOverlay(
     // each drag callback sees the latest value instead of the one captured
     // when the gesture coroutine first started.
     val currentCorners = rememberUpdatedState(corners)
+    val currentBoxSize = rememberUpdatedState(boxSizePx)
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.matchParentSize()) {
             if (corners.size == 4) {
@@ -78,9 +79,9 @@ fun CropOverlay(
                             change.consume()
                             val updated = currentCorners.value.toMutableList()
                             val newX = (updated[index].x + dragAmount.x)
-                                .coerceIn(0f, boxSizePx.width.toFloat())
+                                .coerceIn(0f, currentBoxSize.value.width.toFloat())
                             val newY = (updated[index].y + dragAmount.y)
-                                .coerceIn(0f, boxSizePx.height.toFloat())
+                                .coerceIn(0f, currentBoxSize.value.height.toFloat())
                             updated[index] = Offset(newX, newY)
                             onCornersChange(updated)
                         }

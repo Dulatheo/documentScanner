@@ -27,6 +27,7 @@
     <string name="home_premium_for_unlimited">Premium للحصول على عدد غير محدود</string>
     <string name="home_search_documents">البحث في المستندات</string>
     <string name="home_search_by_name">البحث حسب الاسم</string>
+    <string name="home_search_no_results">لا توجد مستندات تطابق “%1$s”</string>
     <string name="home_rename">إعادة تسمية</string>
     <string name="home_delete_document_confirm_title">هل تريد حذف "%1$s"؟</string>
     <string name="home_rename_document_title">إعادة تسمية المستند</string>

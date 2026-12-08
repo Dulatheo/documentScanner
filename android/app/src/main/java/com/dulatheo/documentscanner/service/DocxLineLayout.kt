@@ -337,6 +337,24 @@ object DocxLineLayout {
 
     // endregion
 
+    // region Plain text
+
+    /** Recognized text as plain text in reading order: rows top to bottom
+     * (fragments of one row, e.g. a table's cells, joined left to right),
+     * and side-by-side columns one after the other. ML Kit's own `text`
+     * groups by block instead, which reads a table column by column. */
+    fun readingOrderText(lines: List<OcrLine>): String =
+        segments(lines).joinToString("\n") { segment ->
+            when (segment) {
+                is Segment.Flow -> mergeRows(segment.lines).joinToString("\n") { it.text }
+                is Segment.Columns -> listOf(segment.left, segment.right)
+                    .filter { it.isNotEmpty() }
+                    .joinToString("\n\n") { col -> mergeRows(col).joinToString("\n") { it.text } }
+            }
+        }
+
+    // endregion
+
     // region Rows
 
     private class Row(

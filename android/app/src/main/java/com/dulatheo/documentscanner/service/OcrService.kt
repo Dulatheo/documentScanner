@@ -82,7 +82,8 @@ class OcrService(private val locale: Locale = Locale.getDefault()) {
                         )
                     }
                 }
-                cont.resume(Result(fullText = visionText.text, lines = lines))
+                val fullText = if (lines.isNotEmpty()) DocxLineLayout.readingOrderText(lines) else visionText.text
+                cont.resume(Result(fullText = fullText, lines = lines))
             }
             .addOnFailureListener { e ->
                 if (cont.isActive) cont.resumeWithException(e)
