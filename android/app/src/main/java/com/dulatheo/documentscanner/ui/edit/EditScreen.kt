@@ -169,16 +169,18 @@ fun EditScreen(
 
     val currentPage = pages[scanSession.currentIndex]
 
-    // Initialize crop corners (inset rectangle) once we know the displayed size.
-    LaunchedEffect(activeTool, displaySize, scanSession.currentIndex) {
-        if (activeTool == EditTool.CROP && cropCorners == null && displaySize.width > 0) {
-            val inset = displaySize.width * 0.04f
-            val insetY = displaySize.height * 0.04f
+    // Crop corners are kept normalized (0..1 of the page image), so they stay
+    // correct while the card's measured size settles (e.g. the image is still
+    // loading when the Crop tool opens) and map onto the source bitmap's own
+    // pixel dimensions at commit time regardless of the on-screen scale.
+    LaunchedEffect(activeTool, scanSession.currentIndex) {
+        if (activeTool == EditTool.CROP && cropCorners == null) {
+            val inset = 0.04f
             cropCorners = listOf(
-                Offset(inset, insetY),
-                Offset(displaySize.width - inset, insetY),
-                Offset(displaySize.width - inset, displaySize.height - insetY),
-                Offset(inset, displaySize.height - insetY),
+                Offset(inset, inset),
+                Offset(1f - inset, inset),
+                Offset(1f - inset, 1f - inset),
+                Offset(inset, 1f - inset),
             )
         }
     }
@@ -186,13 +188,12 @@ fun EditScreen(
     suspend fun commitCropSuspend() {
         val corners = cropCorners ?: return
         val page = currentPage
-        val size = displaySize
         cropCorners = null
-        if (size.width == 0) return
         val sourcePath = page.originalImagePath ?: page.imagePath
         val original = BitmapFactory.decodeFile(sourcePath) ?: return
-        val scale = original.width / size.width.toFloat()
-        val scaledCorners = corners.map { PointF(it.x * scale, it.y * scale) }
+        val scaledCorners = corners.map {
+            PointF(it.x.coerceIn(0f, 1f) * original.width, it.y.coerceIn(0f, 1f) * original.height)
+        }
         val cropped = PerspectiveCrop.crop(original, scaledCorners)
         val newPath = editViewModel.imageStorage.saveBitmap(cropped)
         editViewModel.imageStorage.delete(page.imagePath)
@@ -253,7 +254,7 @@ fun EditScreen(
                 ExportPage(imagePath = p.imagePath, ocrLines = p.ocrLines, signature = p.signature, brightness = p.brightness, contrast = p.contrast)
             }
             val files = try {
-                exportManager.export(scanBaseName, exportPages, format, password)
+                exportManager.export(scanSession.savedDocumentName ?: scanBaseName, exportPages, format, password)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -400,9 +401,20 @@ fun EditScreen(
                         signature = if (pageIndex == scanSession.currentIndex && signMode != SignMode.PLACING) page.signature else null,
                         brightness = page.brightness,
                         contrast = page.contrast,
-                        cropCorners = if (isCurrentPageCropping) cropCorners else null,
+                        cropCorners = if (isCurrentPageCropping && displaySize.width > 0) {
+                            cropCorners?.map { Offset(it.x * displaySize.width, it.y * displaySize.height) }
+                        } else null,
                         onCropCornersChange = if (isCurrentPageCropping) {
-                            { cropCorners = it }
+                            { px ->
+                                if (displaySize.width > 0 && displaySize.height > 0) {
+                                    cropCorners = px.map {
+                                        Offset(
+                                            (it.x / displaySize.width).coerceIn(0f, 1f),
+                                            (it.y / displaySize.height).coerceIn(0f, 1f),
+                                        )
+                                    }
+                                }
+                            }
                         } else null,
                         placementRect = if (pageIndex == scanSession.currentIndex && signMode == SignMode.PLACING) placementRect else null,
                         onPlacementRectChange = if (signMode == SignMode.PLACING) {
@@ -476,7 +488,7 @@ fun EditScreen(
             // onDismissRequest.
             Dialog(
                 onDismissRequest = { ocrSheetOpen = false; activeTool = null },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
+                properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
             ) {
                 // A Dialog opens its own Android Window, layered above the
                 // Activity's — the app-wide ToastHost mounted in
@@ -484,12 +496,19 @@ fun EditScreen(
                 // behind this one. Sharing the same `toast` ToastState with
                 // a second ToastHost here (drawn after — i.e. on top of —
                 // OcrSheetContent) is what actually makes "Copied" visible.
+                // Derived from the line boxes, so pages recognized before
+                // reading-order text existed also read row by row.
+                val ocrDisplayText = remember(currentPage.ocrLines, currentPage.ocrText) {
+                    if (currentPage.ocrLines.isNotEmpty()) {
+                        com.dulatheo.documentscanner.service.DocxLineLayout.readingOrderText(currentPage.ocrLines)
+                    } else currentPage.ocrText
+                }
                 Box {
                     OcrSheetContent(
                         busy = ocrBusy,
-                        text = currentPage.ocrText,
+                        text = ocrDisplayText,
                         onCopy = {
-                            currentPage.ocrText?.let { text ->
+                            ocrDisplayText?.let { text ->
                                 clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
                             }
                             toast.show(ocrCopiedToast)
@@ -507,7 +526,10 @@ fun EditScreen(
         if (showCommentsPage) {
             Dialog(
                 onDismissRequest = { showCommentsPage = false; activeTool = null; commentDraft = "" },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
+                // Edge-to-edge so CommentsPageContent's system-bar/IME insets
+                // apply: with the default decor-fitted window the keyboard
+                // covered the composer and the Post button.
+                properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
             ) {
                 CommentsPageContent(
                     comments = scanSession.comments,

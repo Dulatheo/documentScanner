@@ -22,6 +22,7 @@
     <string name="home_premium_for_unlimited">升级到高级版以解除限制</string>
     <string name="home_search_documents">搜索文档</string>
     <string name="home_search_by_name">按名称搜索</string>
+    <string name="home_search_no_results">没有与“%1$s”匹配的文档</string>
     <string name="home_rename">重命名</string>
     <string name="home_delete_document_confirm_title">要删除“%1$s”吗？</string>
     <string name="home_rename_document_title">重命名文档</string>

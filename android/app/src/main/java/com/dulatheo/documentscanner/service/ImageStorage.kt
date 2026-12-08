@@ -67,9 +67,25 @@ class ImageStorage(private val context: Context) {
         runCatching { File(path).delete() }
     }
 
-    fun newExportFile(baseName: String, extension: String): File {
-        val safeName = baseName.ifBlank { "document" }
-            .replace(Regex("[^A-Za-z0-9-_ ]"), "_")
-        return File(exportsDir, "$safeName.$extension")
+    /** [suffix] (e.g. a JPG export's `_page2`) is appended after the name
+     * is shortened, so it can never be cut off — otherwise every page of a
+     * long-named document would map to the same file and overwrite the others. */
+    fun newExportFile(baseName: String, extension: String, suffix: String = ""): File =
+        File(exportsDir, exportFileName(baseName, extension, suffix))
+
+    companion object {
+        private const val MAX_EXPORT_NAME_LENGTH = 80
+
+        internal fun exportFileName(baseName: String, extension: String, suffix: String = ""): String {
+            val safeName = baseName.ifBlank { "document" }
+                // Keep letters/digits of any script (document names are often
+                // non-Latin), drop path separators and other unsafe characters.
+                .replace(Regex("[^\\p{L}\\p{N} ._-]"), "_")
+                .trim()
+                .take(MAX_EXPORT_NAME_LENGTH)
+                .trim()
+                .ifBlank { "document" }
+            return "$safeName$suffix.$extension"
+        }
     }
 }

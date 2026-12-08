@@ -65,6 +65,10 @@ class DocumentRepository(private val context: Context) {
 
     /** Current size of the saved-documents library — used to gate the
      * free-tier save limit (DESIGN_SPEC §5 "limited document storage"). */
+    /** The saved name of a document, or null if it no longer exists. */
+    suspend fun documentName(id: String): String? =
+        withContext(Dispatchers.IO) { documentDao.getById(id)?.document?.name }
+
     suspend fun documentCount(): Int = withContext(Dispatchers.IO) { documentDao.observeCount().first() }
 
     /** Saves a freshly captured/edited set of pages (and any comments

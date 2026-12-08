@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.dulatheo.documentscanner.data.model.SigPoint
 import com.dulatheo.documentscanner.data.model.SignatureStroke
+import com.dulatheo.documentscanner.ui.theme.AppColors
 import com.dulatheo.documentscanner.ui.theme.LocalAppColors
 import kotlin.math.roundToInt
 
@@ -76,6 +78,7 @@ fun SignaturePad(
         modifier = Modifier
             .fillMaxSize()
             .background(tokens.bg)
+            .systemBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -96,7 +99,7 @@ fun SignaturePad(
                         .clip(RoundedCornerShape(11.dp))
                         .background(tokens.accent)
                         .clickable(enabled = strokes.isNotEmpty()) {
-                            onDone(strokes, colorHex, thickness)
+                            onDone(fitStrokesToSignatureCanvas(strokes), colorHex, thickness)
                         }
                         .padding(horizontal = 22.dp, vertical = 9.dp),
                 ) {
@@ -111,7 +114,10 @@ fun SignaturePad(
                     .fillMaxWidth()
                     .weight(1f)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(tokens.paper)
+                    // Always light "paper", in either theme: the signature lands
+                    // on a (white) document page, and the default dark inks would
+                    // be nearly invisible on the dark theme's paper token.
+                    .background(AppColors.LightPaper)
                     .border(1.dp, tokens.line, RoundedCornerShape(10.dp))
                     .pointerInput(Unit) {
                         detectDragGestures(
@@ -138,7 +144,7 @@ fun SignaturePad(
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     // Baseline guide
                     drawLine(
-                        color = tokens.paperLine,
+                        color = AppColors.LightPaperLine,
                         start = Offset(40f, size.height - 52f),
                         end = Offset(size.width - 40f, size.height - 52f),
                         strokeWidth = 1.dp.toPx(),
@@ -165,7 +171,7 @@ fun SignaturePad(
                 }
                 Text(
                     stringResource(R.string.sign_above_the_line),
-                    color = tokens.ink3,
+                    color = Color(0x99171614),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -236,3 +242,33 @@ fun SignaturePad(
 fun parseHexColor(hex: String): Color = runCatching {
     Color(android.graphics.Color.parseColor(hex))
 }.getOrDefault(Color.Black)
+
+/**
+ * Maps strokes from the pad's on-screen pixel space into the fixed
+ * [SIGNATURE_CANVAS_WIDTH] x [SIGNATURE_CANVAS_HEIGHT] space every consumer
+ * (placement overlay, committed signature, export renderer) replays them in.
+ * The pad itself is as large as the screen allows, so the ink is cropped to
+ * its own bounding box (plus half the stroke width) and scaled uniformly to
+ * fit, centered — otherwise anything drawn outside the pad's top-left
+ * 834x250 px would land outside the placement box.
+ */
+internal fun fitStrokesToSignatureCanvas(strokes: List<SignatureStroke>): List<SignatureStroke> {
+    val points = strokes.flatMap { it.points }
+    if (points.isEmpty()) return strokes
+    val pad = (strokes.maxOf { it.widthPx } / 2f).coerceAtLeast(1f)
+    val minX = points.minOf { it.x } - pad
+    val maxX = points.maxOf { it.x } + pad
+    val minY = points.minOf { it.y } - pad
+    val maxY = points.maxOf { it.y } + pad
+    val w = (maxX - minX).coerceAtLeast(1f)
+    val h = (maxY - minY).coerceAtLeast(1f)
+    val scale = minOf(SIGNATURE_CANVAS_WIDTH / w, SIGNATURE_CANVAS_HEIGHT / h)
+    val offsetX = (SIGNATURE_CANVAS_WIDTH - w * scale) / 2f
+    val offsetY = (SIGNATURE_CANVAS_HEIGHT - h * scale) / 2f
+    return strokes.map { stroke ->
+        stroke.copy(
+            points = stroke.points.map { SigPoint((it.x - minX) * scale + offsetX, (it.y - minY) * scale + offsetY) },
+            widthPx = stroke.widthPx * scale,
+        )
+    }
+}

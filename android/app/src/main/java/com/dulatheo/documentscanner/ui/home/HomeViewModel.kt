@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,12 @@ class HomeViewModel(private val repository: DocumentRepository) : ViewModel() {
 
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query
+
+    /** Number of saved documents, independent of the search filter — what the
+     * header's count/free-limit line and the empty state go by. */
+    val totalCount: StateFlow<Int> =
+        repository.observeDocuments().map { it.size }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val documents: StateFlow<List<DocumentWithDetails>> =
         combine(repository.observeDocuments(), query) { docs, q ->

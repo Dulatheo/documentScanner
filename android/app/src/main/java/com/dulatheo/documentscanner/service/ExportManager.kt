@@ -100,7 +100,7 @@ class ExportManager(private val context: Context, private val imageStorage: Imag
         pages.mapIndexed { index, page ->
             val flat = PageRenderer.flatten(page.imagePath, page.ocrLines, page.signature, page.brightness, page.contrast)
             val suffix = if (pages.size > 1) "_page${index + 1}" else ""
-            val outFile = imageStorage.newExportFile("$documentName$suffix", "jpg")
+            val outFile = imageStorage.newExportFile(documentName, "jpg", suffix)
             java.io.FileOutputStream(outFile).use { out ->
                 flat.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out)
             }

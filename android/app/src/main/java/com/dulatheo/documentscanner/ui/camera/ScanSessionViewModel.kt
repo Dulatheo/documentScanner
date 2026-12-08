@@ -143,7 +143,10 @@ class ScanSessionViewModel(private val repository: DocumentRepository) : ViewMod
         val id = existingDocumentId?.also { repository.updateDocument(it, pages, comments) }
             ?: repository.createDocument(name = name, pages = pages, comments = comments)
         savedDocumentId = id
-        savedDocumentName = name
+        // The name actually stored (a new document gets a generated
+        // "Scan …" default; an existing one keeps its — possibly renamed —
+        // title), which exports use as their file name.
+        savedDocumentName = repository.documentName(id) ?: name
         return id
     }
 

@@ -23,6 +23,7 @@
     <string name="home_premium_for_unlimited">Sınırsız için Premium</string>
     <string name="home_search_documents">Belgelerde ara</string>
     <string name="home_search_by_name">Ada göre ara</string>
+    <string name="home_search_no_results">“%1$s” ile eşleşen belge yok</string>
     <string name="home_rename">Yeniden adlandır</string>
     <string name="home_delete_document_confirm_title">“%1$s” silinsin mi?</string>
     <string name="home_rename_document_title">Belgeyi yeniden adlandır</string>

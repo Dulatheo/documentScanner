@@ -23,6 +23,7 @@
     <string name="home_premium_for_unlimited">Premium para ilimitado</string>
     <string name="home_search_documents">Pesquisar documentos</string>
     <string name="home_search_by_name">Pesquisar por nome</string>
+    <string name="home_search_no_results">Nenhum documento corresponde a “%1$s”</string>
     <string name="home_rename">Mudar nome</string>
     <string name="home_delete_document_confirm_title">Eliminar “%1$s”?</string>
     <string name="home_rename_document_title">Mudar nome do documento</string>
